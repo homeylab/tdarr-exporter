@@ -12,18 +12,10 @@ Tasks are in `Taskfile.yml` ([go-task](https://taskfile.dev)); run `task --list`
 
 In a git worktree, run `task worktree:setup` to copy `.env` from the main checkout. If there is none to copy, skip live runs and say so. Never print the values in `.env`.
 
-## Metric behavior that looks wrong but isn't
+## Metrics
 
-Tdarr is closed-source, so these were worked out from real responses. **Read `docs/metrics-internals.md` before changing what any metric means.**
+Some metrics look wrong but are intentional, such as mixed gauges and counters, signed sizes, and whole numbers stored as `float64`. **Read `docs/metrics-internals.md` before changing a metric's name, type, unit or labels, or the fields in `tdarr_models.go`.**
 
-- Global `tdarr_*` totals are **gauges**, but per-library `tdarr_library_*_completed_total` are **counters**.
-- `size_diff_bytes` is **signed**: positive means space saved.
-- `stream_stats_bit_rate` is in **bits** per second, not bytes.
-- `library_name` is only on `tdarr_library_info`. Other per-library series use `library_id`.
-- `flow_worker="false"` during a worker's "Scanning" phase is expected.
-- Numeric fields in `tdarr_models.go` are `float64` because some Tdarr instances send integers as `847.0` (#126). Don't change them to `int`.
+## Commits and pull requests
 
-## Also
-
-- Tdarr API paths are fixed in `getDefaults` (`internal/config`) on purpose. Don't make them configurable.
-- Read `CONTRIBUTING.md` before committing or opening a pull request. The commit type decides the release version.
+Read `CONTRIBUTING.md` before committing or opening a pull request. The commit type decides the release version.
