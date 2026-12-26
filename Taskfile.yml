@@ -1,8 +1,8 @@
 # Local dev/test tasks. Requires go-task (https://taskfile.dev).
-# config sourced from .local/local.env (gitignored) via dotenv below.
+# config sourced from .env (gitignored, see .env.example) via dotenv below.
 version: '3'
 
-dotenv: ['.local/local.env']
+dotenv: ['.env']
 
 vars:
   # Build args for Dockerfile
@@ -14,7 +14,7 @@ vars:
   RUN_IMAGE_TAG: nonroot
 
   # For local e2e testing (smoke tests). TEST_IMAGE_NAME/TEST_IMAGE_TAG come from
-  # .local/local.env (gitignored, loaded via dotenv) so the committed Taskfile
+  # .env (gitignored, loaded via dotenv) so the committed Taskfile
   # carries no private registry. Cmds reference them as ${TEST_IMAGE_NAME:-tdarr-exporter}
   # / ${TEST_IMAGE_TAG:-test}; dotenv only reaches cmds, not var-level sh.
   PORT: '9090'
@@ -31,8 +31,23 @@ vars:
   PUSH: 'false'
 
 tasks:
+  worktree:setup:
+    desc: Copy the main checkout's .env into this git worktree
+    silent: true
+    cmds:
+      - |
+        main=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")
+        if [ -e .env ]; then
+          echo ".env already exists, nothing to do"
+        elif [ -e "$main/.env" ]; then
+          cp "$main/.env" .env
+          echo "copied .env from $main"
+        else
+          echo "no .env in $main; copy .env.example to .env there for live runs"
+        fi
+
   dev:
-    desc: Live-reload dev loop (air), env from .local/local.env
+    desc: Live-reload dev loop (air), env from .env
     cmds:
       - air
 

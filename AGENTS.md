@@ -1,0 +1,21 @@
+# tdarr-exporter
+
+A Prometheus exporter for [Tdarr](https://github.com/HaveAGitGat/Tdarr). Each `/metrics` scrape calls a Tdarr instance's HTTP API and turns the responses into `tdarr_*` metrics. There is no background polling. It ships as a single Go binary, a distroless Docker image and a Helm chart (in a separate repo).
+
+## Commands
+
+Tasks are in `Taskfile.yml` ([go-task](https://taskfile.dev)); run `task --list` for all of them.
+
+- **Full check:** `task ci` runs the same checks as CI (`go fmt`, `go mod tidy`, `golangci-lint`, tests with `-race`). Run it before pushing. Lint needs Docker.
+- **Single test:** `go test ./internal/collector/ -run TestName -count=1 -v`
+- **Live run:** `task dev`, then `task curl` to read the local `/metrics` on port 9090. It needs `TDARR_URL` in `.env`.
+
+In a git worktree, run `task worktree:setup` to copy `.env` from the main checkout. If there is none to copy, skip live runs and say so. Never print the values in `.env`.
+
+## Metrics
+
+Some metrics look wrong but are intentional, such as mixed gauges and counters, signed sizes, and whole numbers stored as `float64`. **Read `docs/metrics-internals.md` before changing a metric's name, type, unit or labels, or the fields in `tdarr_models.go`.**
+
+## Commits and pull requests
+
+Read `CONTRIBUTING.md` before committing or opening a pull request. The commit type decides the release version.
