@@ -48,8 +48,6 @@ Test conventions used throughout the repo:
 - Mock at system boundaries (network, disk) using the in-repo fakes, not between
   internal packages.
 
-For collector code and its tests, see [`docs/collector.md`](docs/collector.md).
-
 ## CI gates
 
 Before pushing, run the aggregate gate:

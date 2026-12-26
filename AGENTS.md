@@ -12,15 +12,6 @@ Tasks are in `Taskfile.yml` ([go-task](https://taskfile.dev)); run `task --list`
 
 In a git worktree, run `task worktree:setup` to copy `.env` from the main checkout. If there is none to copy, skip live runs and say so. Never print the values in `.env`.
 
-## Layout
-
-- `cmd/exporter/main.go` wires everything together, including the shutdown context that cancels scrapes in progress.
-- `internal/config`: defaults, then env vars, then CLI flags. `parseConfig` is the testable core; `NewConfig` applies global side effects. Tdarr API paths are fixed in `getDefaults` on purpose.
-- `internal/client`: HTTP client. It clones `http.DefaultTransport` and must never change the global one.
-- `internal/collector`: the core. **Read `docs/collector.md` before changing anything there.**
-- `internal/server`, `internal/handlers`: routes, middleware and graceful shutdown. `metrics.go` wraps the registry so promhttp's own counters also carry the `tdarr_instance` label.
-- `examples/`: Grafana dashboard and alerts. Update both when metrics change.
-
 ## Metric behavior that looks wrong but isn't
 
 Tdarr is closed-source, so these were worked out from real responses. **Read `docs/metrics-internals.md` before changing what any metric means.**
@@ -32,8 +23,7 @@ Tdarr is closed-source, so these were worked out from real responses. **Read `do
 - `flow_worker="false"` during a worker's "Scanning" phase is expected.
 - Numeric fields in `tdarr_models.go` are `float64` because some Tdarr instances send integers as `847.0` (#126). Don't change them to `int`.
 
-## Releases
+## Also
 
-release-please builds releases from Conventional Commits, so the commit type decides the version. Don't edit `CHANGELOG.md` or version files by hand. Breaking metric changes are listed in `README.md`.
-
-See `CONTRIBUTING.md` for commit, test and pull request conventions.
+- Tdarr API paths are fixed in `getDefaults` (`internal/config`) on purpose. Don't make them configurable.
+- Read `CONTRIBUTING.md` before committing or opening a pull request. The commit type decides the release version.
