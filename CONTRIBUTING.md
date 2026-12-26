@@ -19,11 +19,16 @@ depends on.
 The exporter polls a Tdarr instance's HTTP API on each `/metrics` scrape, so
 running it locally needs a reachable Tdarr URL.
 
-1. Create `.local/local.env` with at least `TDARR_URL` set to your instance.
-2. `task dev` — live-reload loop (via `air`), loading env from
-   `.local/local.env`.
+1. Copy `.env.example` to `.env` and set at least `TDARR_URL` to your instance.
+   Git and Docker builds ignore `.env`.
+2. `task dev` — live-reload loop (via `air`), loading env from `.env`.
 3. `task curl` — hit the local `/metrics` endpoint (port 9090) to see the
    exported series.
+
+Tests and lint need neither a `.env` nor a Tdarr instance.
+
+Git worktrees don't include ignored files. Keep `.env` in your main checkout and
+run `task worktree:setup` in each worktree to copy it there.
 
 ## Testing
 
@@ -42,6 +47,8 @@ Test conventions used throughout the repo:
 - Table-driven subtests (`t.Run`) for input variations of the same behavior.
 - Mock at system boundaries (network, disk) using the in-repo fakes, not between
   internal packages.
+
+For collector code and its tests, see [`docs/collector.md`](docs/collector.md).
 
 ## CI gates
 
@@ -84,6 +91,15 @@ Do **not** hand-edit `CHANGELOG.md` or version files; release-please owns them.
   auto-generated stats (lines changed, file counts).
 - Keep `examples/` (the Grafana dashboard and `alerts.yaml`) in sync when you
   change metric names, types, or semantics.
+
+## Using AI tools
+
+AI-assisted contributions are welcome, but human review is still required.
+Please read, understand and test your changes before opening a pull request, and
+be ready to explain them. A maintainer reviews every pull request before it is
+merged.
+
+Guidance for coding agents is in `AGENTS.md`.
 
 ## Metric semantics
 

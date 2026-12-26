@@ -20,7 +20,8 @@
 # Go workspace file
 go.work
 
-.local/
+.env
+.local
 local/
 .claude
 .vscode/

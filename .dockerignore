@@ -7,6 +7,7 @@ Dockerfile
 LICENSE
 README.md
 *.md
+.env
 .local
 local/
 coverage.out
