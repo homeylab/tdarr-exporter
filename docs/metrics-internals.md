@@ -276,6 +276,18 @@ and rejected: the scan frame matches neither the Flow nor the Classic filter,
 so the worker would vanish entirely for one scrape — worse than briefly showing
 in the wrong section. Visibility beats section purity.
 
+## `worker_id` changes with every job
+
+Tdarr gives a worker a new `_id` for each job, so every job starts new
+`tdarr_node_worker_*` series. Tdarr's API has no worker id that stays the same
+between jobs.
+
+This is intentionally left as-is. Numbering the workers ourselves (`0`, `1`,
+`2`...) was considered and rejected: the numbers would shift when another worker
+starts or stops, mixing two jobs into one series. The number of series at any
+moment is limited by the node's worker limits, and old ones expire with
+Prometheus retention.
+
 ## Numbers may arrive float-encoded (`847.0`)
 
 Some Tdarr instances send whole numbers in float notation — `847.0` instead of

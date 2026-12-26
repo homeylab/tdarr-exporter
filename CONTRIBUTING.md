@@ -83,7 +83,8 @@ Do **not** hand-edit `CHANGELOG.md` or version files; release-please owns them.
 ## Pull requests
 
 - Work on a branch; include the issue number where one exists.
-- **Get approval before opening/pushing a PR.**
+- For anything bigger than a small fix, open an issue first so we can agree on
+  the approach.
 - PR descriptions should state what changed (facts, plus any assumptions or
   unknowns) and why, and include a test plan / verification steps. Skip
   auto-generated stats (lines changed, file counts).
