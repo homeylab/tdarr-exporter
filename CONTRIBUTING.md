@@ -90,6 +90,9 @@ Do **not** hand-edit `CHANGELOG.md` or version files; release-please owns them.
   auto-generated stats (lines changed, file counts).
 - Keep `examples/` (the Grafana dashboard and `alerts.yaml`) in sync when you
   change metric names, types, or semantics.
+- After a release that changes `examples/dashboard.json`, a maintainer uploads it
+  by hand as a new revision of
+  [Grafana dashboard 20388](https://grafana.com/grafana/dashboards/20388).
 
 ## Using AI tools
 
