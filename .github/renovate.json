@@ -19,6 +19,12 @@
       "matchUpdateTypes": ["minor", "patch"],
       "groupName": "minor & patch updates",
       "groupSlug": "minor-patch"
+    },
+    {
+      "description": "Offer Go patch releases on their own. By default Renovate only offers the newest minor, which hides security fixes for the minor in use",
+      "matchDepNames": ["go", "golang"],
+      "groupName": "go",
+      "separateMinorPatch": true
     }
   ],
   "customManagers": [
