@@ -34,7 +34,7 @@ runs:
     - name: Lint code
       uses: golangci/golangci-lint-action@v9
       with:
-        version: v2.12.2
+        version: v2.16.0
         args: --timeout 5m
     # run unit tests with race detector
     - name: Run Go Tests

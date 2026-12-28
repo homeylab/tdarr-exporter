@@ -2,7 +2,7 @@ module github.com/homeylab/tdarr-exporter
 
 go 1.26
 
-toolchain go1.26.12
+toolchain go1.27.5
 
 require (
 	github.com/prometheus/client_golang v1.23.2
