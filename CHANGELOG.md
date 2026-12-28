@@ -1,5 +1,14 @@
 # Changelog
 
+## [3.1.1](https://github.com/homeylab/tdarr-exporter/compare/v3.1.0...v3.1.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* **deps:** update Go to 1.26.12 and compress to 1.20.2 ([#135](https://github.com/homeylab/tdarr-exporter/issues/135)) ([77b9c9a](https://github.com/homeylab/tdarr-exporter/commit/77b9c9a1f22cdb27b4b61f9604b61edb3cc7b18e))
+* **deps:** update Go to 1.27.5 ([#138](https://github.com/homeylab/tdarr-exporter/issues/138)) ([0c461e2](https://github.com/homeylab/tdarr-exporter/commit/0c461e20e2e1b2ef347aafcb297eb7f22e80c87c))
+* **deps:** update minor & patch updates ([#123](https://github.com/homeylab/tdarr-exporter/issues/123)) ([710fb1f](https://github.com/homeylab/tdarr-exporter/commit/710fb1f6248a4f89403d402165aa677eb2c336ac))
+
 ## [3.1.0](https://github.com/homeylab/tdarr-exporter/compare/v3.0.0...v3.1.0) (2026-09-23)
 
 
