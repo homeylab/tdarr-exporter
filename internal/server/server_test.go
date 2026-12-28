@@ -1,6 +1,7 @@
 package server
 
 import (
+	"errors"
 	"fmt"
 	"net"
 	"net/http"
@@ -225,7 +226,8 @@ func TestServeHttpShutdownErrorSecondSendDoesNotBlock(t *testing.T) {
 	// Mirror production wiring (cmd/exporter/main.go) and pre-fill one slot to
 	// simulate an earlier undrained send.
 	errChan := make(chan error, 2)
-	errChan <- fmt.Errorf("simulated earlier undrained error")
+	earlierErr := errors.New("simulated earlier undrained error")
+	errChan <- earlierErr
 
 	bc := &blockingCollector{entered: make(chan struct{}), release: make(chan struct{})}
 	registry := prometheus.NewRegistry()
@@ -271,7 +273,9 @@ func TestServeHttpShutdownErrorSecondSendDoesNotBlock(t *testing.T) {
 
 	// Both errors must be present: the pre-filled one and the Shutdown
 	// deadline error.
-	<-errChan
+	if err := <-errChan; !errors.Is(err, earlierErr) {
+		t.Fatalf("expected the pre-filled error as the first channel entry, got: %v", err)
+	}
 	select {
 	case err := <-errChan:
 		if err == nil {
