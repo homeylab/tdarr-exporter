@@ -33,19 +33,6 @@ type TdarrMetric struct {
 	HealthCheckScore      string           `json:"healthCheckScore"`
 	AvgNumStreams         float64          `json:"avgNumberOfStreamsInVideo"`
 	StreamStats           TdarrStreamStats `json:"streamStats"`
-	// Per-bucket counts for cache invalidation. Returned by the StatisticsJSONDB cruddb endpoint.
-	// These map to Tdarr UI buckets: table0=Hold, table1=Transcode queue,
-	// table2=Transcode success+not required, table3=Transcode error+cancelled,
-	// table4=Health check queue, table5=Health check healthy, table6=Health check error+cancelled.
-	// Older Tdarr versions may omit these fields; Go's JSON decoder defaults them to 0,
-	// which means 0==0 comparisons never trigger spurious refetches (graceful degradation).
-	HoldQueue          float64 `json:"table0Count"`
-	TranscodeQueue     float64 `json:"table1Count"`
-	TranscodeSuccess   float64 `json:"table2Count"` // includes "not required" per Tdarr UI grouping
-	TranscodeFailed    float64 `json:"table3Count"` // includes "cancelled"
-	HealthCheckQueue   float64 `json:"table4Count"`
-	HealthCheckSuccess float64 `json:"table5Count"`
-	HealthCheckFailed  float64 `json:"table6Count"` // includes "cancelled"
 }
 
 // TdarrServerStatus decodes GET /api/v2/status. Only the fields surfaced as
@@ -184,17 +171,4 @@ type TdarrNodeWorkers struct {
 	StartTime        float64 `json:"startTime"` // start time of current processing step (plugin or flow step)
 	OutputFileSizeGb float64 `json:"outputFileSizeInGbytes"`
 	EstSizeGb        float64 `json:"estSize"`
-}
-
-type tdarrCacheTotals struct {
-	totalFileCount        float64
-	totalTranscodeCount   float64
-	totalHealthCheckCount float64
-	holdQueue             float64
-	transcodeQueue        float64
-	transcodeSuccess      float64
-	transcodeFailed       float64
-	healthCheckQueue      float64
-	healthCheckSuccess    float64
-	healthCheckFailed     float64
 }

@@ -11,7 +11,7 @@
     - [Docker](#docker)
     - [Helm](#helm)
   - [Configuration](#configuration)
-  - [Caching and Concurrency](#caching-and-concurrency)
+  - [Library Stats and Concurrency](#library-stats-and-concurrency)
   - [Dashboard](#dashboard)
   - [Development](#development)
     - [Prerequisites](#prerequisites)
@@ -106,7 +106,7 @@ A valid URL for the tdarr instance must be provided and can include protocol (`h
 | ----------------- | --------------------- | ---------- | ----------- |
 | `url`             | `TDARR_URL`           | `NONE`     | This is a required property and must be provided. If no protocol is provided (`http/https`), defaults to using `https`. Examples: `tdarr.example.com`, `http://tdarr.example.com`, `http://tdarr.localdomain:8266`. |
 | `api_key`         | `TDARR_API_KEY`       | `NONE`     | API token for tdarr instance if authentication is enabled. |
-| `http_max_concurrency` | `HTTP_MAX_CONCURRENCY` | `3`     | Maximum number of concurrent http requests to make when requesting per Library stats. For more information on caching and concurrency see this [section](#caching-and-concurrency) for more. |
+| `http_max_concurrency` | `HTTP_MAX_CONCURRENCY` | `3`     | Maximum number of concurrent http requests to make when requesting per Library stats. See [Library Stats and Concurrency](#library-stats-and-concurrency) for more. |
 | `http_timeout_seconds` | `HTTP_TIMEOUT_SECONDS` | `15`     | Total time budget, in seconds, for a single http request to the tdarr instance — this is the whole exchange, including transport-level retries and their backoff (currently 1s then 3s, 2 retries). A value too low for your instance can silently truncate those retries rather than give up cleanly. |
 | `log_level`       | `LOG_LEVEL`           | `info`     | Log level to use: `debug`, `info`, `warn`, `error`. |
 | `verify_ssl`      | `VERIFY_SSL`          | `true`     | Whether or not to verify ssl certificates. |
@@ -120,16 +120,21 @@ If the URL is a valid URL, the hostname inside the URL will be used to identify 
 
 If using authentication with Tdarr, an API key must be provided. Follow instructions [here](https://docs.tdarr.io/docs/other/authentication) to generate or use an existing API key.
 
-## Caching and Concurrency
-Caching and concurrency is only applicable if Tdarr instance is version `2.24.01 [11th August 2024]` or higher.
+## Library Stats and Concurrency
+On every scrape, the exporter asks Tdarr for each library's stats with a separate API call. How that behaves depends on your Tdarr version:
 
-The Tdarr library stats API introduced in that version calculates stats only when requested and an API call has to be made individually for each library. This can be a time consuming operation for some larger setups or certain hardware causing latency when requesting individual library statistics.
+| Tdarr version | Library stats |
+| ------------- | ------------- |
+| `3.05.00` or later | Fast. Tdarr keeps the results for about a minute, so `tdarr_library_*` metrics can be up to a minute behind the overall totals. |
+| `2.24.01` to `3.04.00` | Calculated again on every request, which can take a second or more per library on large or slow setups. |
 
-To reduce number of API calls made, per-library stats are cached and reused when nothing has changed since the last scrape. Two cheap signals are checked on every scrape:
-- the general stats totals (total file count, transcode counts by `success`/`error`, health check count, and per-status queue sizes)
-- the library list itself — adding, removing, or renaming a library invalidates the cache
+Exporter versions before `v4.0.0` reused library stats until Tdarr's totals changed. With Tdarr `3.05.00` or later, that could leave library metrics out of date for hours ([#143](https://github.com/homeylab/tdarr-exporter/issues/143)).
 
-If either signal changed, all per-library stats are re-fetched. See [docs/metrics-internals.md](docs/metrics-internals.md#stats-cache-invalidation) for the full mechanics and known edge cases.
+If scrapes are too slow with an older Tdarr version, you can:
+- Upgrade to Tdarr `3.05.00` or later.
+- Raise `scrape_timeout` in Prometheus, which defaults to 10 seconds. It can't be longer than `scrape_interval`, so you may need to raise both.
+- Increase `http_max_concurrency`.
+- Stay on exporter `v3.1.1`, which still reuses library stats between changes. It won't get later fixes.
 
 Consider increasing the `http_max_concurrency` property if you have a large number of libraries or want to speed up metrics collection. You can try increasing this number to be closer to your number of Tdarr libraries to reduce the time it takes to collect all the stats from different libraries. The max value of this property is `num of libraries + 1`. It is recommended to increase this cautiously and put use a reasonable value if you have a very large number of libraries. You can also consider increasing scrape interval time as well to make less API calls overall if needed.
 
@@ -174,6 +179,7 @@ This project is developed with help from AI coding tools. Human input and review
 ## Breaking Updates
 | Version | Target Version | Description |
 | ------- | -------------- | ----------- |
+| `v3.X.X` | `v4.0.0` | Library stats are fetched from Tdarr on every scrape instead of being reused until the totals change. No metric names, types, labels or settings change. With Tdarr older than `3.05.00`, scrapes can be slower and may time out on large setups. See [Library Stats and Concurrency](#library-stats-and-concurrency) for what to do. |
 | `v3.0.X` | `v3.1.0` | Removes the broken `tdarr_scrape_duration_seconds` metric (it reported the *previous* scrape's duration) — use Prometheus's built-in [`scrape_duration_seconds`](https://prometheus.io/docs/concepts/jobs_instances/#automatically-generated-labels-and-time-series). The Grafana dashboard's Scrape Duration panel is updated to use it. |
 | `v2.X.X` | `v3.0.0` | `v3.0.0` aligns all metrics with Prometheus naming/typing best practice. Many metrics are renamed/retyped and the `library_name` label moves to `tdarr_library_info`. See the [`v3.0.0` release notes](https://github.com/homeylab/tdarr-exporter/releases/tag/v3.0.0) for the full migration guide. |
 | `v1.X.X` | `v2.0.0` | `v2.0.0` introduces a considerable refactor of behavior and metrics. See the [`v2.0.0` release notes](https://github.com/homeylab/tdarr-exporter/releases/tag/v2.0.0) for all information. |
