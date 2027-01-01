@@ -123,37 +123,23 @@ from the global aggregate.
 
 ## Library stats can lag the global totals
 
-By default, each scrape fetches `get-pies` for every library and reuses nothing
-between scrapes. What Tdarr returns depends on its version. Measured on 2027-01-01 with
-throwaway servers, 7 libraries of 2,000 synthetic files each, changing one file
-and polling `get-pies` until the change appeared:
+From Tdarr 3.05.00, `get-pies` results are refreshed only about once a minute, while
+the global totals update within about a second. After a job finishes, `tdarr_library_*`
+can be up to a minute behind `tdarr_*`, then catches up. Earlier versions recalculate on
+every call. Measured on 2027-01-01 with 7 libraries of 2,000 synthetic files:
 
-| Tdarr | Typical `get-pies` call | Delay before the change appeared |
+| Tdarr | Typical `get-pies` call | Delay before a change appeared |
 | --- | --: | --: |
 | 2.77.01 | 136 ms | 0.1 s |
 | 3.04.00 | 30-54 ms | none seen |
 | 3.05.00 | 1.4 ms | 60 s |
-| 3.07.00 | 1.3 ms | 60 s |
 
-3.14.00 showed the same 60-second delay in separate runs. So from 3.05.00, Tdarr
-seems to keep library stats and refresh them about once a minute, while the global
-totals update within about a second. After a job finishes, `tdarr_library_*` can be
-up to a minute behind `tdarr_*`, then catches up by itself. Tdarr's release notes
-don't mention this.
-
-**Don't use the global totals to decide whether library stats are current.**
-Exporters before v4.0.0 cached library stats and refetched them only when the
-totals or the library list changed. With Tdarr 3.05.00 or later, that refetch could
-return the old library values, which were then served until the totals changed
-again, sometimes hours later
-([#143](https://github.com/homeylab/tdarr-exporter/issues/143)).
-
-That cache existed because Tdarr 2.24.01 to 3.04.00 recalculates library stats on
-every request, which took
-[1-2 seconds on one real server](https://github.com/HaveAGitGat/Tdarr/issues/1072)
-in 2024. For those versions there is now `library_stats_cache_seconds`, off by
-default. It expires each library by time, never by comparing totals, and the library
-list is still fetched every scrape so that list changes show right away.
+**Don't use the global totals to decide whether library stats are current.** Exporters
+before v4.0.0 did, and could serve old library values for hours
+([#143](https://github.com/homeylab/tdarr-exporter/issues/143)). The optional
+`library_stats_cache_seconds` expires by time only. It is for older, slower servers,
+where a call once took
+[1-2 seconds](https://github.com/HaveAGitGat/Tdarr/issues/1072).
 
 ## Counter vs gauge typing
 
@@ -219,8 +205,7 @@ enum (see `internal/collector/tdarr_enums.go`) used as the `status` label.
   response), so each series exists on every scrape.
 - Unknown statuses — ones not in the enum — are still emitted with their real
   value (no data loss), warn-logged, and counted in `tdarr_unknown_status_total`.
-  The counter goes up by one per library each time its stats are fetched with that
-  status, which is every scrape unless `library_stats_cache_seconds` is set.
+  It goes up each time a library's stats are fetched with that status.
   Alert on that counter to catch Tdarr API drift: a new or renamed status name
   upstream surfaces there before it silently breaks a dashboard.
 
