@@ -1,0 +1,12 @@
+# Development tool versions, used locally and in CI: https://mise.jdx.dev
+# After editing one by hand, run `mise lock` and commit mise.lock too.
+# Go is left out on purpose: go.mod sets its version. If mise read it from there, `mise install --locked`
+# would fail whenever go.mod changes without mise.lock.
+
+# Only a warning, so that Renovate can still update mise.lock if its mise is older.
+min_version = { soft = "2026.12.19" }
+
+[tools]
+air = "1.69.0"
+golangci-lint = "2.16.0"
+task = "3.55.0"

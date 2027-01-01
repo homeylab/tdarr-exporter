@@ -152,9 +152,13 @@ Dashboard example is also provided in the `examples/dashboard.json` file in case
 ## Development
 
 ### Prerequisites
+- Go
 - [go-task](https://taskfile.dev) — replaces Makefile as the local task runner
 - [air](https://github.com/air-verse/air) — live-reload for local dev (used by `task dev`)
-- Docker — required for lint and Docker build tasks
+- [golangci-lint](https://golangci-lint.run) — used by `task lint` and `task ci`
+- Docker — only for the image tasks
+
+[mise](https://mise.jdx.dev) can install these tools, except Go and Docker, in the versions this repo pins. It is optional. See [CONTRIBUTING.md](CONTRIBUTING.md#prerequisites) for setup.
 
 ### Local Config
 

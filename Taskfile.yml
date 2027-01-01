@@ -80,9 +80,9 @@ tasks:
       - go mod tidy
 
   lint:
-    desc: Run golangci-lint via Docker (pinned, matches CI)
+    desc: Run golangci-lint (CI uses the version in mise.toml)
     cmds:
-      - docker run --rm -i -v {{.TASKFILE_DIR}}:/app -w /app golangci/golangci-lint:v2.16.0 golangci-lint run
+      - golangci-lint run
 
   test:
     desc: Run all tests

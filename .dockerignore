@@ -1,7 +1,6 @@
 .git/
 .github/
 .gitignore
-.devcontainer/
 .claude/
 Dockerfile
 LICENSE
