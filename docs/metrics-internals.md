@@ -126,7 +126,8 @@ from the global aggregate.
 From Tdarr 3.05.00, `get-pies` results are refreshed only about once a minute, while
 the global totals update within about a second. After a job finishes, `tdarr_library_*`
 can be up to a minute behind `tdarr_*`, then catches up. Earlier versions recalculate on
-every call. Measured on 2027-01-01 with 7 libraries of 2,000 synthetic files:
+every call. Tdarr's API docs and release notes don't mention the delay (checked
+2027-01-01). Measured the same day with 7 libraries of 2,000 synthetic files:
 
 | Tdarr | Typical `get-pies` call | Delay before a change appeared |
 | --- | --: | --: |

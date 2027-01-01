@@ -126,7 +126,7 @@ If using authentication with Tdarr, an API key must be provided. Follow instruct
 ## Library Stats and Concurrency
 Each scrape asks Tdarr for every library's stats, one API call per library.
 
-- **Tdarr `3.05.00` or later:** calls are fast, but `tdarr_library_*` metrics can be up to a minute behind the overall totals because Tdarr only refreshes them about once a minute.
+- **Tdarr `3.05.00` or later:** calls are fast, but `tdarr_library_*` metrics can be up to about a minute behind the overall totals. Tdarr doesn't document this; it comes from [our tests](docs/metrics-internals.md#library-stats-can-lag-the-global-totals).
 - **Tdarr `2.24.01` to `3.04.00`:** Tdarr recalculates the stats on every call, which can take a second or more per library on large setups.
 
 If scrapes are too slow on an older version, upgrade Tdarr if you can. Otherwise:
