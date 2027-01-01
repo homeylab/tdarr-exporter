@@ -127,11 +127,14 @@ If using authentication with Tdarr, an API key must be provided. Follow instruct
 Each scrape asks Tdarr for every library's stats, one API call per library.
 
 - **Tdarr `3.05.00` or later:** calls are fast, but `tdarr_library_*` metrics can be up to about a minute behind the overall totals. Tdarr doesn't document this; it comes from [our tests](docs/metrics-internals.md#library-stats-can-lag-the-global-totals).
-- **Tdarr `2.24.01` to `3.04.00`:** Tdarr recalculates the stats on every call, which can take a second or more per library on large setups.
+- **Tdarr `2.24.01` to `3.04.00`:** Tdarr recalculates the stats on every call, which can take a second or more per library on large setups. We tested `2.77.01` to `3.04.00`.
+
+Because this differs by version, caching in the exporter is optional and off by default. On `3.05.00` or later it only makes the metrics older.
 
 If scrapes are too slow on an older version, upgrade Tdarr if you can. Otherwise:
-- Set `library_stats_cache_seconds`, for example to `300`, to reuse library stats for that long. Most scrapes are then fast, but library metrics can be that old, and counters jump when they refresh. Use `rate()` windows well above the setting.
+- Set `library_stats_cache_seconds`, for example to `300`, to reuse library stats for that long. This also reduces load on Tdarr. The first scrape, and one each time the cache expires, still take the full time. Library metrics can be as old as the setting, and counters jump when they refresh, so use `rate()` windows well above it.
 - Raise `scrape_timeout` in Prometheus (default 10 seconds), and `scrape_interval` if needed, since the timeout can't be longer.
+- Raise `http_timeout_seconds` if single requests time out. Failed requests are never cached.
 - Raise `http_max_concurrency` gradually, up to your number of libraries.
 
 ## Dashboard

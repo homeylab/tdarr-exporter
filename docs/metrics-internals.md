@@ -123,11 +123,12 @@ from the global aggregate.
 
 ## Library stats can lag the global totals
 
-From Tdarr 3.05.00, `get-pies` results are refreshed only about once a minute, while
-the global totals update within about a second. After a job finishes, `tdarr_library_*`
-can be up to a minute behind `tdarr_*`, then catches up. Earlier versions recalculate on
-every call. Tdarr's API docs and release notes don't mention the delay (checked
-2027-01-01). Measured the same day with 7 libraries of 2,000 synthetic files:
+In our tests, Tdarr 3.05.00 and later refresh `get-pies` results only about once a
+minute, while the global totals update within about a second. After a job finishes,
+`tdarr_library_*` can be up to a minute behind `tdarr_*`, then catches up. The earlier
+versions we tested, 2.77.01 to 3.04.00, recalculate on every call. Tdarr's API docs and
+release notes don't mention the delay (checked 2027-01-01). Measured the same day with
+7 libraries of 2,000 synthetic files:
 
 | Tdarr | Typical `get-pies` call | Delay before a change appeared |
 | --- | --: | --: |
@@ -141,6 +142,9 @@ before v4.0.0 did, and could serve old library values for hours
 `library_stats_cache_seconds` expires by time only. It is for older, slower servers,
 where a call once took
 [1-2 seconds](https://github.com/HaveAGitGat/Tdarr/issues/1072).
+
+The library list (`LibrarySettingsJSONDB`, about 15 KB per library) is fetched on every
+scrape even with that setting on, so new, renamed and removed libraries show right away.
 
 ## Counter vs gauge typing
 
