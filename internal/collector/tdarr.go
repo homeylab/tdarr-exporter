@@ -9,6 +9,7 @@ import (
 	"strings"
 	"sync"
 	"sync/atomic"
+	"time"
 
 	"github.com/homeylab/tdarr-exporter/internal/client"
 	"github.com/homeylab/tdarr-exporter/internal/config"
@@ -24,6 +25,9 @@ const (
 	bytesPerGB     = 1024 * 1024 * 1024
 	percentToRatio = 0.01
 )
+
+// libStatsCacheHelp is appended to the HELP text of metrics that can come from libStatsCache.
+const libStatsCacheHelp = " (up to library_stats_cache_seconds old if that is set)"
 
 // Sentinel categories for collection failures so callers and tests can branch
 // on the cause with errors.Is instead of matching error strings. Boundary errors
@@ -99,6 +103,7 @@ type TdarrCollector struct {
 	// reassigning this field afterwards — as tests do to capture logs — does not
 	// affect node-collector output.
 	logger                zerolog.Logger
+	libStats              *libStatsCache
 	unknownStatusMu       sync.Mutex
 	unknownStatusCounts   map[unknownStatusKey]float64 // monotonic counter for enum drift detection
 	totalFilesMetric      typedDesc
@@ -164,6 +169,7 @@ func newTdarrCollectorWithAPI(runConfig config.Config, api tdarrAPI) *TdarrColle
 		api:                 api,
 		baseCtx:             context.Background(),
 		logger:              log.Logger,
+		libStats:            newLibStatsCache(time.Duration(runConfig.LibraryStatsCacheSeconds) * time.Second),
 		unknownStatusCounts: make(map[unknownStatusKey]float64),
 		totalFilesMetric: newGauge(
 			"files",
@@ -217,57 +223,57 @@ func newTdarrCollectorWithAPI(runConfig config.Config, api tdarrAPI) *TdarrColle
 		),
 		pieNumFiles: newGauge(
 			"library_files",
-			"Tdarr total files in library",
+			"Tdarr total files in library"+libStatsCacheHelp,
 			[]string{"library_id"}, instance,
 		),
 		pieNumTranscodes: newCounter(
 			"library_transcodes_completed_total",
-			"Tdarr completed transcodes for a library, counted over its lifetime; increments each time a transcode alters a file (the same file can transcode again after a flow/process change), failed jobs excluded",
+			"Tdarr completed transcodes for a library, counted over its lifetime; increments each time a transcode alters a file (the same file can transcode again after a flow/process change), failed jobs excluded"+libStatsCacheHelp,
 			[]string{"library_id"}, instance,
 		),
 		pieNumHealthChecks: newCounter(
 			"library_health_checks_completed_total",
-			"Tdarr completed health checks for a library, counted over its lifetime; increments each time a health check completes on a file, failed jobs excluded",
+			"Tdarr completed health checks for a library, counted over its lifetime; increments each time a health check completes on a file, failed jobs excluded"+libStatsCacheHelp,
 			[]string{"library_id"}, instance,
 		),
 		pieSizeDiff: newGauge(
 			"library_size_diff_bytes",
-			"Tdarr net file-size change in bytes for library (positive = space saved, negative = grew); lifetime, includes files since deleted",
+			"Tdarr net file-size change in bytes for library (positive = space saved, negative = grew); lifetime, includes files since deleted"+libStatsCacheHelp,
 			[]string{"library_id"}, instance,
 		),
 		pieTranscodes: newGauge(
 			"library_transcodes",
-			"Tdarr transcodes for library by status",
+			"Tdarr transcodes for library by status"+libStatsCacheHelp,
 			[]string{"library_id", "status"}, instance,
 		),
 		pieHealthChecks: newGauge(
 			"library_health_checks",
-			"Tdarr health checks for library by status",
+			"Tdarr health checks for library by status"+libStatsCacheHelp,
 			[]string{"library_id", "status"}, instance,
 		),
 		pieVideoCodecs: newGauge(
 			"library_video_codecs",
-			"Tdarr video codecs for library by type",
+			"Tdarr video codecs for library by type"+libStatsCacheHelp,
 			[]string{"library_id", "codec"}, instance,
 		),
 		pieVideoContainers: newGauge(
 			"library_video_containers",
-			"Tdarr video containers for library by type",
+			"Tdarr video containers for library by type"+libStatsCacheHelp,
 			[]string{"library_id", "container_type"}, instance,
 		),
 		pieVideoResolutions: newGauge(
 			"library_video_resolutions",
-			"Tdarr video resolutions for library by type",
+			"Tdarr video resolutions for library by type"+libStatsCacheHelp,
 			[]string{"library_id", "resolution"}, instance,
 		),
 		pieAudioCodecs: newGauge(
 			"library_audio_codecs",
-			"Tdarr audio codecs for library by type",
+			"Tdarr audio codecs for library by type"+libStatsCacheHelp,
 			[]string{"library_id", "codec"}, instance,
 		),
 		pieAudioContainers: newGauge(
 			"library_audio_containers",
-			"Tdarr audio containers for library by type",
+			"Tdarr audio containers for library by type"+libStatsCacheHelp,
 			[]string{"library_id", "container_type"}, instance,
 		),
 		pieLibraryInfo: newGauge(
@@ -397,6 +403,7 @@ func (c *TdarrCollector) getLibStats(ctx context.Context, wg *sync.WaitGroup, in
 	for piePayload := range inChan {
 		pieMetric := &TdarrPieStats{}
 		c.logger.Debug().Interface("payload", piePayload).Msg("Requesting Lib stats pie data from Tdarr")
+		requestedAt := time.Now()
 		err := c.httpReqHelper(ctx, c.pieStatsPath, piePayload, pieMetric)
 		if err != nil {
 			c.logger.Error().Interface("payload", piePayload).Err(err).Msg("Failed to get Lib stats pie data")
@@ -427,6 +434,7 @@ func (c *TdarrCollector) getLibStats(ctx context.Context, wg *sync.WaitGroup, in
 		// This ensures zero values are emitted for all known statuses even when Tdarr
 		// omits them from the response (Tdarr only returns non-zero counts).
 		normalizePieStatuses(pieMetric, c.bumpUnknownStatus)
+		c.libStats.put(pieMetric, requestedAt)
 		outChan <- pieMetric
 	}
 }
@@ -434,7 +442,8 @@ func (c *TdarrCollector) getLibStats(ctx context.Context, wg *sync.WaitGroup, in
 // fetchPies fans the per-library pie requests across HttpMaxConcurrency workers and
 // fans the results back in. Per-library fetch failures are handled inside getLibStats
 // (it stores true into the per-scrape partial flag and skips that library), so this returns
-// the gathered pie stats alongside whether any library failed.
+// the gathered pie stats alongside whether any library failed. Libraries whose stats are
+// still young enough to reuse are not requested (see libStatsCache).
 func (c *TdarrCollector) fetchPies(ctx context.Context, allLibs []TdarrLibraryInfo) ([]*TdarrPieStats, bool) {
 	var pieData []*TdarrPieStats
 	var partial atomic.Bool
@@ -448,8 +457,13 @@ func (c *TdarrCollector) fetchPies(ctx context.Context, allLibs []TdarrLibraryIn
 		go c.getLibStats(ctx, dataWg, inChan, outChan, &partial)
 	}
 
+	c.libStats.prune(allLibs)
 	// send data to workers
 	for _, lib := range allLibs {
+		if stats, ok := c.libStats.get(lib); ok {
+			pieData = append(pieData, stats)
+			continue
+		}
 		inChan <- TdarrPieDataRequest{
 			Data: struct {
 				LibraryId   string `json:"libraryId"`
@@ -468,7 +482,7 @@ func (c *TdarrCollector) fetchPies(ctx context.Context, allLibs []TdarrLibraryIn
 	// dataWg.Wait() means correctness no longer depends on outChan being buffered
 	// to len(allLibs): even with a smaller (or unbuffered) outChan, workers never
 	// block on send because the drain is always consuming. pieData is written only
-	// by this goroutine and read only after resultWg.Wait(), so there is no race.
+	// by this goroutine from here on and read only after resultWg.Wait(), so there is no race.
 	resultWg := &sync.WaitGroup{}
 	resultWg.Go(func() {
 		for pie := range outChan {
@@ -563,9 +577,8 @@ func (c *TdarrCollector) collect(ctx context.Context, ch chan<- prometheus.Metri
 		return false, fmt.Errorf("get library details: %w", err)
 	}
 
-	// Fetch library stats on every scrape and never reuse them. Tdarr 3.05.00 and later
-	// can return library stats that are up to a minute behind the totals above, so the
-	// totals cannot tell us whether library stats are current (see #143 and
+	// Don't use the totals above to decide whether library stats are current: Tdarr 3.05.00
+	// and later can return library stats that are up to a minute behind them (see #143 and
 	// docs/metrics-internals.md).
 	pieData, partialFail := c.fetchPies(ctx, allLibs)
 	if partialFail {

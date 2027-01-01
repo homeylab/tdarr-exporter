@@ -21,16 +21,17 @@ import (
 var errFlagParse = errors.New("invalid command line arguments")
 
 const (
-	envTdarrUrl           = "TDARR_URL"
-	envTdarrApiKey        = "TDARR_API_KEY"
-	envSslVerify          = "VERIFY_SSL"
-	envPrometheusPort     = "PROMETHEUS_PORT"
-	envPrometheusPath     = "PROMETHEUS_PATH"
-	envLogLevel           = "LOG_LEVEL"
-	envHttpMaxConcurrency = "HTTP_MAX_CONCURRENCY"
-	envHttpTimeoutSeconds = "HTTP_TIMEOUT_SECONDS"
-	envListenAddress      = "LISTEN_ADDRESS"
-	envInstanceName       = "INSTANCE_NAME"
+	envTdarrUrl                 = "TDARR_URL"
+	envTdarrApiKey              = "TDARR_API_KEY"
+	envSslVerify                = "VERIFY_SSL"
+	envPrometheusPort           = "PROMETHEUS_PORT"
+	envPrometheusPath           = "PROMETHEUS_PATH"
+	envLogLevel                 = "LOG_LEVEL"
+	envHttpMaxConcurrency       = "HTTP_MAX_CONCURRENCY"
+	envHttpTimeoutSeconds       = "HTTP_TIMEOUT_SECONDS"
+	envListenAddress            = "LISTEN_ADDRESS"
+	envInstanceName             = "INSTANCE_NAME"
+	envLibraryStatsCacheSeconds = "LIBRARY_STATS_CACHE_SECONDS"
 )
 
 type Config struct {
@@ -44,12 +45,14 @@ type Config struct {
 	PrometheusPort     string
 	PrometheusPath     string
 	HttpTimeoutSeconds int
-	TdarrStatsPath     string
-	TdarrPieStatsPath  string
-	TdarrNodePath      string
-	TdarrStatusPath    string
-	HttpMaxConcurrency int
-	ListenAddress      string
+	// LibraryStatsCacheSeconds is how long library stats are reused; 0 turns reuse off.
+	LibraryStatsCacheSeconds int
+	TdarrStatsPath           string
+	TdarrPieStatsPath        string
+	TdarrNodePath            string
+	TdarrStatusPath          string
+	HttpMaxConcurrency       int
+	ListenAddress            string
 }
 
 // parseLogLevel maps a string log level to a zerolog.Level. It returns an error
@@ -134,6 +137,13 @@ func applyEnvDefaults(getenv func(string) string) (Config, error) {
 		}
 		defaults.HttpTimeoutSeconds = intValue
 	}
+	if v := getenv(envLibraryStatsCacheSeconds); v != "" {
+		intValue, err := strconv.Atoi(v)
+		if err != nil {
+			return Config{}, fmt.Errorf("invalid value for library_stats_cache_seconds, please provide a valid integer: %w", err)
+		}
+		defaults.LibraryStatsCacheSeconds = intValue
+	}
 	if v := getenv(envListenAddress); v != "" {
 		defaults.ListenAddress = v
 	}
@@ -184,6 +194,7 @@ func parseConfig(fs *flag.FlagSet, args []string, getenv func(string) string) (C
 	logLevel := fs.String("log_level", defaults.LogLevel, "log level to use, see link for possible values: https://pkg.go.dev/github.com/rs/zerolog#Level")
 	httpMaxConcurrency := fs.Int("http_max_concurrency", defaults.HttpMaxConcurrency, "maximum number of concurrent http requests to make when requesting per Library stats")
 	httpTimeoutSeconds := fs.Int("http_timeout_seconds", defaults.HttpTimeoutSeconds, "total time budget in seconds for an http request to the tdarr instance, including transport-level retries and backoff (a low value can silently truncate retries)")
+	libraryStatsCacheSeconds := fs.Int("library_stats_cache_seconds", defaults.LibraryStatsCacheSeconds, "how long to reuse each library's stats, in seconds, 0 to fetch them on every scrape; only useful with tdarr versions before 3.05.00")
 	versionFlag := fs.Bool("version", false, "print version information and exit")
 	listenAddress := fs.String("listen_address", defaults.ListenAddress, "network interface address for the exporter's http server to listen on, ex: 127.0.0.1 or ::")
 	instanceName := fs.String("instance_name", defaults.InstanceName, "set to customize the tdarr_instance label (defaults to the url hostname); helpful when running multiple exporters and/or multiple tdarr instances on one host")
@@ -210,6 +221,9 @@ func parseConfig(fs *flag.FlagSet, args []string, getenv func(string) string) (C
 	}
 	if *httpTimeoutSeconds <= 0 {
 		return Config{}, fmt.Errorf("http_timeout_seconds must be at least 1")
+	}
+	if *libraryStatsCacheSeconds < 0 {
+		return Config{}, fmt.Errorf("library_stats_cache_seconds must be 0 (off) or more")
 	}
 	// ParseUint with bitSize 16 rejects out-of-range and signed ports for free;
 	// port 0 is a valid uint16 but means "pick a random port", so reject it
@@ -265,15 +279,16 @@ func parseConfig(fs *flag.FlagSet, args []string, getenv func(string) string) (C
 	}
 
 	return Config{
-		url:                *url,
-		UrlParsed:          urlParsed,
-		InstanceName:       name,
-		ApiKey:             *apiKeyAuth,
-		VerifySsl:          *sslVerify,
-		PrometheusPort:     *promPort,
-		PrometheusPath:     *promPath,
-		LogLevel:           *logLevel,
-		HttpTimeoutSeconds: *httpTimeoutSeconds,
+		url:                      *url,
+		UrlParsed:                urlParsed,
+		InstanceName:             name,
+		ApiKey:                   *apiKeyAuth,
+		VerifySsl:                *sslVerify,
+		PrometheusPort:           *promPort,
+		PrometheusPath:           *promPath,
+		LogLevel:                 *logLevel,
+		HttpTimeoutSeconds:       *httpTimeoutSeconds,
+		LibraryStatsCacheSeconds: *libraryStatsCacheSeconds,
 		// path fields are intentionally not overridable.
 		TdarrStatsPath:     defaults.TdarrStatsPath,
 		TdarrNodePath:      defaults.TdarrNodePath,

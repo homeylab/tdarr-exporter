@@ -123,8 +123,8 @@ from the global aggregate.
 
 ## Library stats can lag the global totals
 
-Each scrape fetches `get-pies` for every library and reuses nothing between
-scrapes. What Tdarr returns depends on its version. Measured on 2027-01-01 with
+By default, each scrape fetches `get-pies` for every library and reuses nothing
+between scrapes. What Tdarr returns depends on its version. Measured on 2027-01-01 with
 throwaway servers, 7 libraries of 2,000 synthetic files each, changing one file
 and polling `get-pies` until the change appeared:
 
@@ -148,11 +148,12 @@ return the old library values, which were then served until the totals changed
 again, sometimes hours later
 ([#143](https://github.com/homeylab/tdarr-exporter/issues/143)).
 
-The cache existed because Tdarr 2.24.01 to 3.04.00 recalculates library stats on
+That cache existed because Tdarr 2.24.01 to 3.04.00 recalculates library stats on
 every request, which took
 [1-2 seconds on one real server](https://github.com/HaveAGitGat/Tdarr/issues/1072)
-in 2024. If a cache is ever needed for those versions, expire it by time rather than
-by comparing totals.
+in 2024. For those versions there is now `library_stats_cache_seconds`, off by
+default. It expires each library by time, never by comparing totals, and the library
+list is still fetched every scrape so that list changes show right away.
 
 ## Counter vs gauge typing
 
@@ -218,7 +219,8 @@ enum (see `internal/collector/tdarr_enums.go`) used as the `status` label.
   response), so each series exists on every scrape.
 - Unknown statuses — ones not in the enum — are still emitted with their real
   value (no data loss), warn-logged, and counted in `tdarr_unknown_status_total`.
-  The counter goes up by one per library on every scrape that sees the status.
+  The counter goes up by one per library each time its stats are fetched with that
+  status, which is every scrape unless `library_stats_cache_seconds` is set.
   Alert on that counter to catch Tdarr API drift: a new or renamed status name
   upstream surfaces there before it silently breaks a dashboard.
 

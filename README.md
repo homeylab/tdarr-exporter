@@ -84,6 +84,8 @@ $ ./tdarr-exporter -h
         total time budget in seconds for an http request to the tdarr instance, including transport-level retries and backoff (a low value can silently truncate retries) (default 15)
   -instance_name string
         set to customize the tdarr_instance label (defaults to the url hostname); helpful when running multiple exporters and/or multiple tdarr instances on one host
+  -library_stats_cache_seconds int
+        how long to reuse each library's stats, in seconds, 0 to fetch them on every scrape; only useful with tdarr versions before 3.05.00
   -listen_address string
         network interface address for the exporter's http server to listen on, ex: 127.0.0.1 or :: (default "0.0.0.0")
   -log_level string
@@ -108,6 +110,7 @@ A valid URL for the tdarr instance must be provided and can include protocol (`h
 | `api_key`         | `TDARR_API_KEY`       | `NONE`     | API token for tdarr instance if authentication is enabled. |
 | `http_max_concurrency` | `HTTP_MAX_CONCURRENCY` | `3`     | Maximum number of concurrent http requests to make when requesting per Library stats. See [Library Stats and Concurrency](#library-stats-and-concurrency) for more. |
 | `http_timeout_seconds` | `HTTP_TIMEOUT_SECONDS` | `15`     | Total time budget, in seconds, for a single http request to the tdarr instance — this is the whole exchange, including transport-level retries and their backoff (currently 1s then 3s, 2 retries). A value too low for your instance can silently truncate those retries rather than give up cleanly. |
+| `library_stats_cache_seconds` | `LIBRARY_STATS_CACHE_SECONDS` | `0` | How long to reuse each library's stats, in seconds. `0` fetches them on every scrape. Only useful with Tdarr versions before `3.05.00`, see [Library Stats and Concurrency](#library-stats-and-concurrency). |
 | `log_level`       | `LOG_LEVEL`           | `info`     | Log level to use: `debug`, `info`, `warn`, `error`. |
 | `verify_ssl`      | `VERIFY_SSL`          | `true`     | Whether or not to verify ssl certificates. |
 | `listen_address`  | `LISTEN_ADDRESS`      | `0.0.0.0`  | Network interface address for the exporter's http server to bind. Set to `127.0.0.1` to only accept local connections (e.g. behind a reverse proxy), or an IPv6 address such as `::`. |
@@ -121,7 +124,7 @@ If the URL is a valid URL, the hostname inside the URL will be used to identify 
 If using authentication with Tdarr, an API key must be provided. Follow instructions [here](https://docs.tdarr.io/docs/other/authentication) to generate or use an existing API key.
 
 ## Library Stats and Concurrency
-On every scrape, the exporter asks Tdarr for each library's stats with a separate API call. How that behaves depends on your Tdarr version:
+By default, on every scrape, the exporter asks Tdarr for each library's stats with a separate API call. How that behaves depends on your Tdarr version:
 
 | Tdarr version | Library stats |
 | ------------- | ------------- |
@@ -132,9 +135,16 @@ Exporter versions before `v4.0.0` reused library stats until Tdarr's totals chan
 
 If scrapes are too slow with an older Tdarr version, you can:
 - Upgrade to Tdarr `3.05.00` or later.
+- Set `library_stats_cache_seconds`, for example to `300`. Library stats are then reused for up to 5 minutes, so most scrapes are fast. See below for the tradeoffs.
 - Raise `scrape_timeout` in Prometheus, which defaults to 10 seconds. It can't be longer than `scrape_interval`, so you may need to raise both.
 - Increase `http_max_concurrency`.
-- Stay on exporter `v3.1.1`, which still reuses library stats between changes. It won't get later fixes.
+
+With `library_stats_cache_seconds` set:
+- `tdarr_library_*` numbers can be that many seconds old. Library counters stay flat and then jump, so use a `rate()` or `increase()` window well above the setting.
+- The first scrape, and one after each expiry, is still slow. If Prometheus gives up on it, that scrape's metrics are lost, but the exporter finishes anyway and keeps the results. The next scrape is then fast, as long as the slow one finished before it started.
+- New, renamed and removed libraries still show up on the next scrape.
+
+Leave it off with Tdarr `3.05.00` or later, where it only makes the numbers older.
 
 Consider increasing the `http_max_concurrency` property if you have a large number of libraries or want to speed up metrics collection. You can try increasing this number to be closer to your number of Tdarr libraries to reduce the time it takes to collect all the stats from different libraries. The max value of this property is `num of libraries + 1`. It is recommended to increase this cautiously and put use a reasonable value if you have a very large number of libraries. You can also consider increasing scrape interval time as well to make less API calls overall if needed.
 
@@ -179,7 +189,7 @@ This project is developed with help from AI coding tools. Human input and review
 ## Breaking Updates
 | Version | Target Version | Description |
 | ------- | -------------- | ----------- |
-| `v3.X.X` | `v4.0.0` | Library stats are fetched from Tdarr on every scrape instead of being reused until the totals change. No metric names, types, labels or settings change. With Tdarr older than `3.05.00`, scrapes can be slower and may time out on large setups. See [Library Stats and Concurrency](#library-stats-and-concurrency) for what to do. |
+| `v3.X.X` | `v4.0.0` | Library stats are fetched from Tdarr on every scrape instead of being reused until the totals change. No metric names, types, labels or existing settings change. With Tdarr older than `3.05.00`, scrapes can be slower and may time out on large setups. See [Library Stats and Concurrency](#library-stats-and-concurrency) for what to do. |
 | `v3.0.X` | `v3.1.0` | Removes the broken `tdarr_scrape_duration_seconds` metric (it reported the *previous* scrape's duration) — use Prometheus's built-in [`scrape_duration_seconds`](https://prometheus.io/docs/concepts/jobs_instances/#automatically-generated-labels-and-time-series). The Grafana dashboard's Scrape Duration panel is updated to use it. |
 | `v2.X.X` | `v3.0.0` | `v3.0.0` aligns all metrics with Prometheus naming/typing best practice. Many metrics are renamed/retyped and the `library_name` label moves to `tdarr_library_info`. See the [`v3.0.0` release notes](https://github.com/homeylab/tdarr-exporter/releases/tag/v3.0.0) for the full migration guide. |
 | `v1.X.X` | `v2.0.0` | `v2.0.0` introduces a considerable refactor of behavior and metrics. See the [`v2.0.0` release notes](https://github.com/homeylab/tdarr-exporter/releases/tag/v2.0.0) for all information. |
