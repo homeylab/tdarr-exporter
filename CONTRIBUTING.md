@@ -7,12 +7,40 @@ depends on.
 ## Prerequisites
 
 - **Go 1.26+** (the module targets `go 1.26`; CI uses the toolchain pinned in
-  `go.mod`).
-- **[go-task](https://taskfile.dev)** — local workflows are defined in
-  `Taskfile.yml`, not a `Makefile`. Run `task --list` for the full set; the task
-  definitions are the source of truth.
-- **Docker** — required for `task lint` (golangci-lint runs in a pinned
-  container matching CI) and for the image build tasks.
+  `go.mod`). `task ci` runs the race detector, which also needs a C compiler on
+  Linux.
+- **Development tools** — [`mise.toml`](mise.toml) pins their versions, and CI
+  uses the same `golangci-lint`:
+  - [go-task](https://taskfile.dev/docs/installation) runs the local workflows,
+    which are defined in `Taskfile.yml`, not a `Makefile`. Run `task --list` for
+    the full set; the task definitions are the source of truth.
+  - [golangci-lint](https://golangci-lint.run/docs/welcome/install/local/) is
+    used by `task lint` and `task ci`.
+  - [air](https://github.com/air-verse/air) is used by `task dev`.
+- **Docker** — only for the image tasks.
+
+The easiest way to get the tools is
+[mise](https://mise.jdx.dev/getting-started.html), which installs the pinned
+versions:
+
+```bash
+mise trust               # allow this repo's mise.toml
+mise install --locked    # install the tools and check them against mise.lock
+```
+
+[Activate mise](https://mise.jdx.dev/getting-started.html#activate-mise) in your
+shell to put them on your `PATH`, or put `mise exec --` before a command, such as
+`mise exec -- task ci`.
+
+If you already use mise for other tools, `mise install --locked` can stop with
+"not in the lockfile" for one of those. Name this repo's tools instead:
+`mise install --locked air golangci-lint task`.
+
+mise is optional. You can install the tools yourself, but other versions can give
+different results from CI.
+
+To change a tool's version, edit `mise.toml`, run `mise lock` and commit both
+files. Renovate does the same for new releases.
 
 ## Local development
 
@@ -60,7 +88,7 @@ task ci
 
 1. `go fmt` — must leave no diff.
 2. `go mod tidy` — must leave no diff.
-3. `golangci-lint` (pinned via Docker).
+3. `golangci-lint` (CI uses the version in `mise.toml`).
 4. `go test ./... -race` with coverage.
 
 A change should land `task ci` green locally before it goes up for review.

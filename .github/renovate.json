@@ -1,6 +1,8 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["config:recommended", ":configMigration"],
+  "description": "Drop :ignoreModulesAndTests (part of config:recommended): it skips every folder named tests, which hides .github/actions/tests",
+  "ignorePresets": [":ignoreModulesAndTests"],
   "prConcurrentLimit": 5,
   "prHourlyLimit": 0,
   "minimumReleaseAge": "3 days",
@@ -19,6 +21,20 @@
       "matchUpdateTypes": ["minor", "patch"],
       "groupName": "minor & patch updates",
       "groupSlug": "minor-patch"
+    },
+    {
+      "description": "Keep development tools out of the group above, so a linter update that finds new problems can't hold up Go modules",
+      "matchManagers": ["mise"],
+      "groupName": "development tools",
+      "groupSlug": "dev-tools"
+    },
+    {
+      "description": "mise releases almost daily, so update the version CI installs once a month, in its own PR",
+      "matchDepNames": ["jdx/mise"],
+      "groupName": "mise",
+      "groupSlug": "mise",
+      "schedule": ["* * 1 * *"],
+      "updateNotScheduled": false
     },
     {
       "description": "Offer Go patch releases on their own. By default Renovate only offers the newest minor, which hides security fixes for the minor in use",

@@ -30,11 +30,19 @@ runs:
         go version
         go mod tidy
         git diff --exit-code
+    # Versions are in mise.toml, checksums in mise.lock. No cache: mise doesn't check restored tools
+    # against the lockfile, and a fresh install takes seconds.
+    - name: Install tools
+      uses: jdx/mise-action@186c1e6956aee58542de6e7351b962c1cfdb5f59 # v5.9.0
+      with:
+        version: v2026.12.21
+        cache: false
     # lint our code
     - name: Lint code
       uses: golangci/golangci-lint-action@v9
       with:
-        version: v2.16.0
+        # Don't download golangci-lint here: the step above installed the version in mise.toml
+        install-mode: none
         args: --timeout 5m
     # run unit tests with race detector
     - name: Run Go Tests
