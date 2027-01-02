@@ -151,10 +151,10 @@ type TdarrNodeWorkers struct {
 	Fps                float64 `json:"fps"`
 	Eta                string  `json:"ETA"`
 	Status             string  `json:"status"`
-	StatusTs           float64 `json:"statusTs"`
+	StatusTs           float64 `json:"statusTs"` // epoch ms
 	Job                struct {
 		Version   string  `json:"version"`
-		StartTime float64 `json:"start"`
+		StartTime float64 `json:"start"` // epoch ms
 		Type      string  `json:"type"`
 		JobId     string  `json:"jobId"`
 	} `json:"job"`
@@ -168,7 +168,7 @@ type TdarrNodeWorkers struct {
 		Id             string `json:"id"`
 		PositionNumber string `json:"number"`
 	} `json:"lastPluginDetails"`
-	StartTime        float64 `json:"startTime"` // start time of current processing step (plugin or flow step)
+	StartTime        float64 `json:"startTime"` // start time of current processing step (plugin or flow step), epoch ms
 	OutputFileSizeGb float64 `json:"outputFileSizeInGbytes"`
 	EstSizeGb        float64 `json:"estSize"`
 }
