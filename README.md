@@ -85,7 +85,7 @@ $ ./tdarr-exporter -h
   -instance_name string
         set to customize the tdarr_instance label (defaults to the url hostname); helpful when running multiple exporters and/or multiple tdarr instances on one host
   -library_stats_cache_seconds int
-        how long to reuse each library's stats, in seconds, 0 to fetch them on every scrape; only useful with tdarr versions before 3.05.00
+        how long to reuse each library's stats, in seconds, 0 to fetch them on every scrape; mainly useful with tdarr versions before 3.05.00
   -listen_address string
         network interface address for the exporter's http server to listen on, ex: 127.0.0.1 or :: (default "0.0.0.0")
   -log_level string
@@ -110,7 +110,7 @@ A valid URL for the tdarr instance must be provided and can include protocol (`h
 | `api_key`         | `TDARR_API_KEY`       | `NONE`     | API token for tdarr instance if authentication is enabled. |
 | `http_max_concurrency` | `HTTP_MAX_CONCURRENCY` | `3`     | Maximum number of concurrent http requests to make when requesting per Library stats. See [Library Stats and Concurrency](#library-stats-and-concurrency) for more. |
 | `http_timeout_seconds` | `HTTP_TIMEOUT_SECONDS` | `15`     | Total time budget, in seconds, for a single http request to the tdarr instance — this is the whole exchange, including transport-level retries and their backoff (currently 1s then 3s, 2 retries). A value too low for your instance can silently truncate those retries rather than give up cleanly. |
-| `library_stats_cache_seconds` | `LIBRARY_STATS_CACHE_SECONDS` | `0` | How long to reuse each library's stats, in seconds. `0` turns this off. Only for Tdarr before `3.05.00`, see [Library Stats and Concurrency](#library-stats-and-concurrency). |
+| `library_stats_cache_seconds` | `LIBRARY_STATS_CACHE_SECONDS` | `0` | How long to reuse each library's stats, in seconds. `0` turns this off. Mainly useful for Tdarr before `3.05.00`, see [Library Stats and Concurrency](#library-stats-and-concurrency). |
 | `log_level`       | `LOG_LEVEL`           | `info`     | Log level to use: `debug`, `info`, `warn`, `error`. |
 | `verify_ssl`      | `VERIFY_SSL`          | `true`     | Whether or not to verify ssl certificates. |
 | `listen_address`  | `LISTEN_ADDRESS`      | `0.0.0.0`  | Network interface address for the exporter's http server to bind. Set to `127.0.0.1` to only accept local connections (e.g. behind a reverse proxy), or an IPv6 address such as `::`. |
@@ -137,7 +137,7 @@ If scrapes are slow or time out, on any version:
 If scrapes are still too slow on Tdarr before `3.05.00`, upgrade Tdarr if you can. Otherwise, set `library_stats_cache_seconds`, for example to `300`, to reuse library stats for that long:
 - This also reduces load on Tdarr, but the first scrape, and one each time the cache expires, still take the full time.
 - Library metrics can be as old as the setting.
-- Leave it off (the default) on `3.05.00` or later, where it only makes the metrics older.
+- It works on `3.05.00` or later too and means fewer requests, but those calls are already fast, so you'll rarely need it.
 
 ## Dashboard
 Dashboard example can be found on Grafana's portal [here](https://grafana.com/grafana/dashboards/20388).

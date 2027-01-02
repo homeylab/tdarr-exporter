@@ -142,7 +142,7 @@ synthetic 17 KB file records, our estimate of a typical size:
 **Don't use the global totals to decide whether library stats are current.** Exporters
 before v4.0.0 did, and could serve old library values for hours
 ([#143](https://github.com/homeylab/tdarr-exporter/issues/143)). The optional
-`library_stats_cache_seconds` expires by time only, and is meant for versions before
+`library_stats_cache_seconds` expires by time only. It works on any version but mainly helps before
 3.05.00.
 
 The library list (`LibrarySettingsJSONDB`, about 15 KB per library) is fetched on every
