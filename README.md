@@ -67,6 +67,23 @@ To run this image, the `URL` should be provided, and more options can be supplie
 
 `docker run -e TDARR_URL=example.com -p 9090:9090 homeylab/tdarr-exporter:latest`
 
+Or with Docker Compose:
+
+```yaml
+services:
+  tdarr-exporter:
+    image: homeylab/tdarr-exporter:latest
+    restart: unless-stopped
+    environment:
+      # Your Tdarr's address, with http:// or https://. Don't use localhost here. If Tdarr is in the
+      # same Compose file, use its service name.
+      TDARR_URL: http://tdarr:8265
+      # Only needed if Tdarr has authentication turned on. Set it in a .env file next to this one.
+      TDARR_API_KEY: ${TDARR_API_KEY:-}
+    ports:
+      - "9090:9090"
+```
+
 ### Helm
 `tdarr-exporter` can be deployed to Kubernetes using the provided Helm chart. The chart is available in a separate [repository](https://github.com/homeylab/helm-charts/tree/main/charts/tdarr-exporter).
 
