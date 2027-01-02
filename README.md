@@ -127,7 +127,7 @@ If using authentication with Tdarr, an API key must be provided. Follow instruct
 Each scrape asks Tdarr for every library's stats, one API call per library.
 
 - **Tdarr `3.05.00` or later:** calls are fast, but `tdarr_library_*` metrics can be up to about a minute behind the overall totals. Tdarr doesn't document this; it comes from [our tests](docs/metrics-internals.md#library-stats-can-lag-the-global-totals).
-- **Tdarr `2.24.01` to `3.04.00`:** Tdarr recalculates the stats on every call, which can take a second or more per library on large setups. We tested `2.77.01` to `3.04.00`.
+- **Tdarr `2.24.01` to `3.04.00`:** Tdarr recalculates the stats on every call, which takes longer the more files a library has. In our tests, a library of 12,000 files took about 2 seconds.
 
 Because this differs by version, caching in the exporter is optional and off by default. On `3.05.00` or later it only makes the metrics older.
 
@@ -176,7 +176,7 @@ This project is developed with help from AI coding tools. Human input and review
 ## Breaking Updates
 | Version | Target Version | Description |
 | ------- | -------------- | ----------- |
-| `v3.X.X` | `v4.0.0` | Library stats are fetched on every scrape instead of being cached. Metrics and existing settings stay the same, but with Tdarr before `3.05.00`, scrapes can be slower and may time out on large setups. See [Library Stats and Concurrency](#library-stats-and-concurrency). |
+| `v3.X.X` | `v4.0.0` | Library stats are fetched on every scrape by default instead of being cached. Metrics and existing settings stay the same, but with Tdarr before `3.05.00`, scrapes can be slower and may time out on large setups. See [Library Stats and Concurrency](#library-stats-and-concurrency). |
 | `v3.0.X` | `v3.1.0` | Removes the broken `tdarr_scrape_duration_seconds` metric (it reported the *previous* scrape's duration) — use Prometheus's built-in [`scrape_duration_seconds`](https://prometheus.io/docs/concepts/jobs_instances/#automatically-generated-labels-and-time-series). The Grafana dashboard's Scrape Duration panel is updated to use it. |
 | `v2.X.X` | `v3.0.0` | `v3.0.0` aligns all metrics with Prometheus naming/typing best practice. Many metrics are renamed/retyped and the `library_name` label moves to `tdarr_library_info`. See the [`v3.0.0` release notes](https://github.com/homeylab/tdarr-exporter/releases/tag/v3.0.0) for the full migration guide. |
 | `v1.X.X` | `v2.0.0` | `v2.0.0` introduces a considerable refactor of behavior and metrics. See the [`v2.0.0` release notes](https://github.com/homeylab/tdarr-exporter/releases/tag/v2.0.0) for all information. |
