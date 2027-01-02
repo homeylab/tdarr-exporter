@@ -129,13 +129,15 @@ Each scrape asks Tdarr for every library's stats, one API call per library.
 - **Tdarr `3.05.00` or later:** calls are fast, but `tdarr_library_*` metrics can be up to about a minute behind the overall totals. Tdarr doesn't document this; it comes from [our tests](docs/metrics-internals.md#library-stats-can-lag-the-global-totals).
 - **Tdarr `2.24.01` to `3.04.00`:** Tdarr recalculates the stats on every call, which takes longer the more files a library has. In our tests, a library of 12,000 files took about 2 seconds.
 
-Because this differs by version, caching in the exporter is optional and off by default. On `3.05.00` or later it only makes the metrics older.
-
-If scrapes are too slow on an older version, upgrade Tdarr if you can. Otherwise:
-- Set `library_stats_cache_seconds`, for example to `300`, to reuse library stats for that long. This also reduces load on Tdarr. The first scrape, and one each time the cache expires, still take the full time. Library metrics can be as old as the setting, and counters jump when they refresh, so use `rate()` windows well above it.
+If scrapes are slow or time out, on any version:
 - Raise `scrape_timeout` in Prometheus (default 10 seconds), and `scrape_interval` if needed, since the timeout can't be longer.
-- Raise `http_timeout_seconds` if single requests time out. Failed requests are never cached.
+- Raise `http_timeout_seconds` if single requests to Tdarr time out.
 - Raise `http_max_concurrency` gradually, up to your number of libraries.
+
+On Tdarr before `3.05.00`, upgrading Tdarr is the best fix. If you can't, set `library_stats_cache_seconds`, for example to `300`, to reuse library stats for that long:
+- This also reduces load on Tdarr, but the first scrape, and one each time the cache expires, still take the full time.
+- Library metrics can be as old as the setting, and counters jump when they refresh, so use `rate()` windows well above it.
+- Leave it off (the default) on `3.05.00` or later, where it only makes the metrics older.
 
 ## Dashboard
 Dashboard example can be found on Grafana's portal [here](https://grafana.com/grafana/dashboards/20388).
