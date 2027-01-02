@@ -86,14 +86,15 @@ task dev:docker TDARR_URL=http://tdarr:8265
 If `.env` holds your own Tdarr's key, put `TDARR_API_KEY=tapi_local_dev_only` in
 front of that command.
 
-Tests and lint need neither a `.env` nor a Tdarr instance.
+Lint and the normal tests need neither a `.env` nor a Tdarr instance. The
+[integration tests](#integration-tests) start the local Tdarr themselves.
 
 Git worktrees don't include ignored files. Keep `.env` in your main checkout and
 run `task worktree:setup` in each worktree to copy it there.
 
 ## Testing
 
-- `task test` — run all tests.
+- `task test` — run all tests, except the integration tests below.
 - `task test:race` — all tests with the race detector.
 - `task test:cover` — tests with a per-function coverage summary.
 - Run a single test directly:
@@ -104,10 +105,30 @@ Test conventions used throughout the repo:
 - Test observable behavior (inputs → outputs, side effects, error conditions),
   not internal implementation details.
 - Deterministic and parallelizable: no `time.Sleep`-based synchronization, no
-  reliance on map iteration order, no shared mutable state between tests.
+  reliance on map iteration order, no shared mutable state between tests. The
+  integration tests have to wait for Tdarr, so they poll with a time limit.
 - Table-driven subtests (`t.Run`) for input variations of the same behavior.
 - Mock at system boundaries (network, disk) using the in-repo fakes, not between
   internal packages.
+
+### Integration tests
+
+`task test:integration` checks the metrics against a real Tdarr. The saved
+responses in the other tests can't show that Tdarr changed its API. CI runs it on
+every pull request, including Renovate's Tdarr updates.
+
+It starts the local Tdarr, encodes a 30-second clip and runs
+[`integration_test.go`](internal/collector/integration_test.go). That takes about
+a minute and a half, mostly waiting for
+[Tdarr's library stats](docs/metrics-internals.md#library-stats-can-lag-the-global-totals).
+Tdarr keeps running afterwards, so remove it with `task dev:down`.
+
+- It uses the Tdarr that all worktrees share, and stops if an encode is already
+  running there.
+- It never uses `TDARR_URL` from `.env`, so it can't reach your own Tdarr. Without
+  `TEST_TDARR_URL`, which the task sets, `task test` and `task ci` skip this test.
+- The free Tdarr can't produce everything. Stream stats, audio codecs, health
+  checks, and flow, plugin and GPU workers are only tested with saved responses.
 
 ## CI gates
 
@@ -117,14 +138,16 @@ Before pushing, run the aggregate gate:
 task ci
 ```
 
-`task ci` mirrors CI exactly and runs, in order:
+`task ci` runs the same checks as CI's `test` job, in order:
 
 1. `go fmt` — must leave no diff.
 2. `go mod tidy` — must leave no diff.
 3. `golangci-lint` (CI uses the version in `mise.toml`).
 4. `go test ./... -race` with coverage.
 
-A change should land `task ci` green locally before it goes up for review.
+A change should land `task ci` green locally before it goes up for review. CI also
+runs the [integration tests](#integration-tests), which `task ci` leaves out because
+they need Docker. Run them yourself if you change what the exporter reads from Tdarr.
 
 ## Commit conventions
 

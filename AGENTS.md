@@ -6,7 +6,8 @@ A Prometheus exporter for [Tdarr](https://github.com/HaveAGitGat/Tdarr). Each `/
 
 Tasks are in `Taskfile.yml` ([go-task](https://taskfile.dev)); run `task --list` for all of them.
 
-- **Full check:** `task ci` runs the same checks as CI (`go fmt`, `go mod tidy`, `golangci-lint`, tests with `-race`). Run it before pushing.
+- **Full check:** `task ci` runs `go fmt`, `go mod tidy`, `golangci-lint` and the tests with `-race`, like CI's `test` job. Run it before pushing.
+- **Integration tests:** `task test:integration` checks the metrics against the local Tdarr below, which it starts and leaves running. Takes about 90 seconds and needs Docker. Run it after changing what the exporter reads from Tdarr. CI runs it on every pull request.
 - **Tools:** `mise.toml` pins `task`, `air` and the `golangci-lint` that CI also uses. Setup is in `CONTRIBUTING.md`.
 - **Single test:** `go test ./internal/collector/ -run TestName -count=1 -v`
 - **Live run:** `task dev`, then `task curl` to read the local `/metrics` on port 9090. It reads the Tdarr set in `.env`.

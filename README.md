@@ -190,7 +190,8 @@ Copy `.env.example` to `.env` (gitignored). It points at the throwaway Tdarr tha
 | `task dev:encode` | Encode a test clip in the local Tdarr, to see a running worker |
 | `task dev:docker` | Build local image and run it with the Tdarr in `.env` |
 | `task dev:docker TDARR_URL=http://tdarr:8265` | Same, with the local Tdarr |
-| `task test` | Run all tests |
+| `task test` | Run the tests that need no Tdarr |
+| `task test:integration` | Test the metrics against the local Tdarr |
 | `task ci` | Run fmt, mod-tidy check, lint, and race+coverage tests (CI aggregate) |
 
 Run `task --list` to see all available tasks.
