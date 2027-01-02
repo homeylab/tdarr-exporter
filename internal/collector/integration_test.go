@@ -56,6 +56,9 @@ func TestIntegration(t *testing.T) {
 			s.wantPositive("tdarr_node_worker_fps", nil)
 			s.wantPositive("tdarr_node_worker_eta_seconds", nil)
 			s.wantPositive("tdarr_node_worker_original_file_size_bytes", nil)
+			s.wantRecent("tdarr_node_worker_job_start_timestamp_seconds")
+			s.wantRecent("tdarr_node_worker_step_start_timestamp_seconds")
+			s.wantRecent("tdarr_node_worker_status_timestamp_seconds")
 		})
 	})
 
@@ -230,6 +233,19 @@ func (s *scrape) wantPositive(name string, l labels) {
 func (s *scrape) wantNonZero(name string, l labels) {
 	if metric, ok := s.find(name, l); ok && value(metric) == 0 {
 		s.problemf("%s %v = 0, want another value", name, l)
+	}
+}
+
+// wantRecent checks for a Unix timestamp in seconds from the last few minutes. A wrong unit is off by
+// decades or more.
+func (s *scrape) wantRecent(name string) {
+	metric, ok := s.find(name, nil)
+	if !ok {
+		return
+	}
+	now := float64(time.Now().Unix())
+	if got := value(metric); got < now-600 || got > now+60 {
+		s.problemf("%s = %.0f, want a time in seconds close to %.0f", name, got, now)
 	}
 }
 
