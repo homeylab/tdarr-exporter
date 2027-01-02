@@ -183,7 +183,7 @@ func NewTdarrNodeMetrics(runConfig config.Config) *TdarrNodeMetrics {
 			"node_worker_info",
 			"Tdarr node worker identity and categorical state (always 1)",
 			[]string{"node_id", "node_name", "worker_id", "worker_type", "compute_type", "flow_worker",
-				"worker_file", "worker_connected"},
+				"worker_file"},
 			instance,
 		),
 		nodeWorkerStatus: newGauge(

@@ -79,11 +79,6 @@
           "type": "transcode",
           "jobId": "job-abc-123"
         },
-        "process": {
-          "connected": true,
-          "pid": 5432,
-          "cliType": "ffmpeg"
-        },
         "lastPluginDetails": {
           "source": "community",
           "id": "Tdarr_Plugin_MC93_Migz1FFMPEG",

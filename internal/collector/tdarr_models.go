@@ -158,11 +158,6 @@ type TdarrNodeWorkers struct {
 		Type      string  `json:"type"`
 		JobId     string  `json:"jobId"`
 	} `json:"job"`
-	Process struct {
-		Connected bool    `json:"connected"`
-		Pid       float64 `json:"pid"`
-		CliType   string  `json:"cliType"`
-	} `json:"process"`
 	LastPluginDetails struct {
 		Source         string `json:"source"`
 		Id             string `json:"id"`

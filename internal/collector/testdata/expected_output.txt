@@ -160,7 +160,7 @@ tdarr_node_worker_fps{node_id="node-busy-1",node_name="BusyNode",tdarr_instance=
 tdarr_node_worker_idle{node_id="node-busy-1",node_name="BusyNode",tdarr_instance="tdarr.localdomain",worker_id="worker-tc-01"} 0
 # HELP tdarr_node_worker_info Tdarr node worker identity and categorical state (always 1)
 # TYPE tdarr_node_worker_info gauge
-tdarr_node_worker_info{compute_type="cpu",flow_worker="false",node_id="node-busy-1",node_name="BusyNode",tdarr_instance="tdarr.localdomain",worker_connected="true",worker_file="/media/shows/Show S01E01.mkv",worker_id="worker-tc-01",worker_type="transcode"} 1
+tdarr_node_worker_info{compute_type="cpu",flow_worker="false",node_id="node-busy-1",node_name="BusyNode",tdarr_instance="tdarr.localdomain",worker_file="/media/shows/Show S01E01.mkv",worker_id="worker-tc-01",worker_type="transcode"} 1
 # HELP tdarr_node_worker_job_start_timestamp_seconds Tdarr node worker job start time as Unix timestamp in seconds
 # TYPE tdarr_node_worker_job_start_timestamp_seconds gauge
 tdarr_node_worker_job_start_timestamp_seconds{node_id="node-busy-1",node_name="BusyNode",tdarr_instance="tdarr.localdomain",worker_id="worker-tc-01"} 1.7e+09

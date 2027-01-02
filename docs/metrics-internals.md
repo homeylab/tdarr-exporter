@@ -209,6 +209,10 @@ haven't confirmed it: Tdarr's developer
 the data from its `get-streams` endpoint is a Pro feature, and the exporter reads
 similar data from a different endpoint.
 
+`tdarr_avg_num_streams` is 0 for the same reason. Free Tdarr 2.23.01 was the last version to send
+its field, `avgNumberOfStreamsInVideo`, along with `streamStats`. Both are missing from free 2.24.01
+and later (checked 2027-01-01).
+
 ## Worker timestamps arrive in milliseconds
 
 Tdarr sends a worker's `job.start`, `startTime` and `statusTs` as Unix timestamps in
@@ -304,6 +308,13 @@ stores every sample as float64 anyway.
 
 Regression coverage: `TestCollect_Golden_FloatEncodedIntegers` serves every
 golden fixture with all integers float-encoded and requires identical output.
+
+## Removed: `worker_connected` label
+
+The `worker_connected` label was removed from `tdarr_node_worker_info` in v4.0.0, because Tdarr
+2.72.01 and later no longer send the worker's `process` object that it came from (checked on free
+versions, 2027-01-01). There is no replacement. Each worker that Tdarr reports already has its own
+`tdarr_node_worker_info` series.
 
 ## Removed: worker process id
 
