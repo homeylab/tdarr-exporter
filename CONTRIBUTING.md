@@ -66,10 +66,11 @@ encodes a clip for about two minutes, or for as long as you set, such as
 and `tdarr_library_*` can take
 [about another minute](docs/metrics-internals.md#library-stats-can-lag-the-global-totals).
 
-The Tdarr web UI is at <http://localhost:8265>. Log in as `admin` with the
-password in `compose.yaml`. Only your computer can reach it, and port 8265 has to
-be free. All worktrees share this one Tdarr, so `task dev:down` removes it for all
-of them, and so can `task dev:up` from a branch with another Tdarr version.
+The Tdarr web UI is at <http://localhost:18265>. Log in as `admin` with the
+password in `compose.yaml`. Only your computer can reach it. It uses port 18265
+because Tdarr's own default, 8265, may be taken by one you already run. All
+worktrees share this one Tdarr, so `task dev:down` removes it for all of them,
+and so can `task dev:up` from a branch with another Tdarr version.
 
 To use your own Tdarr instead, set `TDARR_URL` in `.env`, and `TDARR_API_KEY` if
 it has authentication turned on. `task dev:up`, `dev:encode` and `dev:down` never

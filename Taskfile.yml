@@ -153,7 +153,7 @@ tasks:
           SECONDS: '30'
       # Set in the command, not under env:, because a value from the shell would win there and could
       # point the tests at another Tdarr. The key is the throwaway one in compose.yaml.
-      - TEST_TDARR_URL=http://127.0.0.1:8265 TEST_TDARR_API_KEY=tapi_local_dev_only go test ./internal/collector/ -count=1
+      - TEST_TDARR_URL=http://127.0.0.1:18265 TEST_TDARR_API_KEY=tapi_local_dev_only go test ./internal/collector/ -count=1
 
   docker:build:local:
     desc: Build image for local platform only (linux/amd64 or linux/arm64) without pushing

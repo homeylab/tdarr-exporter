@@ -54,7 +54,7 @@ tries=0
 until tdarr-cli worker list 2>/dev/null | grep -q '"_id"'; do
   tries=$((tries + 1))
   if [ "$tries" -ge 60 ]; then
-    echo "ERROR: the encode didn't start within 30 seconds. Look at http://localhost:8265" >&2
+    echo "ERROR: the encode didn't start within 30 seconds. Look at http://localhost:18265" >&2
     exit 1
   fi
   sleep 0.5
