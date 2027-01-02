@@ -11,7 +11,7 @@ runs:
     # https://github.com/actions/runner/issues/2238
     # use `fromJSON`
     - name: Set up Go
-      uses: actions/setup-go@v6
+      uses: actions/setup-go@v7
       with:
         go-version-file: 'go.mod'
     # get version
@@ -39,7 +39,7 @@ runs:
         cache: false
     # lint our code
     - name: Lint code
-      uses: golangci/golangci-lint-action@v9
+      uses: golangci/golangci-lint-action@v10
       with:
         # Don't download golangci-lint here: the step above installed the version in mise.toml
         install-mode: none
