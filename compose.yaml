@@ -9,7 +9,7 @@ services:
     environment:
       internalNode: "true"
       nodeName: local
-      # Not secrets: they only protect this local container. The key is also in .env.example and Taskfile.yml.
+      # Not secrets: they only protect this local container. The key is also in .env.example.
       seededApiKey: tapi_local_dev_only
       seededAdminPassword: local-dev-only # user name: admin
     ports:
@@ -17,5 +17,5 @@ services:
 
 networks:
   default:
-    # Fixed, so `task dev:docker:local` can join it
+    # Fixed, so `task dev:docker` can join it
     name: tdarr-exporter-dev

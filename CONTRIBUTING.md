@@ -75,9 +75,16 @@ To use your own Tdarr instead, set `TDARR_URL` in `.env`, and `TDARR_API_KEY` if
 it has authentication turned on. `task dev:up`, `dev:encode` and `dev:down` never
 touch it.
 
-To test the Docker image, run `task dev:docker`, which uses `.env`. For the local
-Tdarr, run `task dev:docker:local` instead, because `localhost` inside a container
-is not your computer.
+To test the Docker image, run `task dev:docker`. It uses `.env`, except that the
+local Tdarr needs another URL, because `localhost` inside a container is not your
+computer:
+
+```bash
+task dev:docker TDARR_URL=http://tdarr:8265
+```
+
+If `.env` holds your own Tdarr's key, put `TDARR_API_KEY=tapi_local_dev_only` in
+front of that command.
 
 Tests and lint need neither a `.env` nor a Tdarr instance.
 

@@ -73,20 +73,16 @@ tasks:
       - '{{.COMPOSE}} down --volumes --remove-orphans'
 
   dev:docker:
-    desc: Build local image and run it in the foreground, env from .env; Ctrl-C stops and removes the container
+    desc: Build local image and run it in the foreground (TDARR_URL=http://tdarr:8265 for the local Tdarr)
     deps:
       - task: docker:build:local
+    vars:
+      # Join the local Tdarr's network if it is running: inside a container, localhost is not your computer
+      NETWORK:
+        sh: docker network inspect tdarr-exporter-dev >/dev/null 2>&1 && echo tdarr-exporter-dev || echo bridge
     cmds:
-      # names only, so the API key isn't printed
-      - docker run -it -p {{.PORT}}:{{.PORT}} --rm --name {{.CONTAINER}} -e TDARR_URL -e TDARR_API_KEY ${TEST_IMAGE_NAME:-tdarr-exporter}:${TEST_IMAGE_TAG:-test}
-
-  dev:docker:local:
-    desc: Same as dev:docker, but for the local Tdarr from dev:up
-    deps:
-      - task: docker:build:local
-    cmds:
-      # joins Tdarr's network: inside a container, localhost is not your computer
-      - docker run -it -p {{.PORT}}:{{.PORT}} --rm --name {{.CONTAINER}} --network tdarr-exporter-dev -e TDARR_URL=http://tdarr:8265 -e TDARR_API_KEY=tapi_local_dev_only ${TEST_IMAGE_NAME:-tdarr-exporter}:${TEST_IMAGE_TAG:-test}
+      # TDARR_API_KEY is passed by name only, so it isn't printed. Ctrl-C stops and removes the container
+      - docker run -it -p {{.PORT}}:{{.PORT}} --rm --name {{.CONTAINER}} --network {{.NETWORK}} -e TDARR_URL={{shellQuote (.TDARR_URL | default "")}} -e TDARR_API_KEY ${TEST_IMAGE_NAME:-tdarr-exporter}:${TEST_IMAGE_TAG:-test}
 
   curl:
     desc: Curl /metrics endpoint on localhost:{{.PORT}}
