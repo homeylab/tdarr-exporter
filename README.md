@@ -154,7 +154,7 @@ If scrapes are slow or time out, on any version:
 If scrapes are still too slow on Tdarr before `3.05.00`, upgrade Tdarr if you can. Otherwise, set `library_stats_cache_seconds`, for example to `300`, to reuse library stats for that long:
 - This also reduces load on Tdarr, but the first scrape, and one each time the cache expires, still take the full time.
 - Library metrics can be as old as the setting.
-- It works on `3.05.00` or later too and means fewer requests, but those calls are already fast, so you'll rarely need it.
+- It also works on `3.05.00` or later and means fewer requests, but those calls are already fast, so you might not need it.
 
 ## Dashboard
 Dashboard example can be found on Grafana's portal [here](https://grafana.com/grafana/dashboards/20388).
