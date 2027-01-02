@@ -116,7 +116,7 @@ Test conventions used throughout the repo:
 
 `task test:integration` checks the metrics against a real Tdarr. The saved
 responses in the other tests can't show that Tdarr changed its API. CI runs it on
-every pull request, including Renovate's Tdarr updates.
+every pull request that changes more than docs, including Renovate's Tdarr updates.
 
 It starts the local Tdarr, encodes a 30-second clip and runs
 [`integration_test.go`](internal/collector/integration_test.go). That takes about
@@ -149,6 +149,9 @@ task ci
 A change should land `task ci` green locally before it goes up for review. CI also
 runs the [integration tests](#integration-tests), which `task ci` leaves out because
 they need Docker. Run them yourself if you change what the exporter reads from Tdarr.
+
+CI skips all of these tests when a pull request only changes Markdown files,
+`examples/` or the license.
 
 ## Commit conventions
 
