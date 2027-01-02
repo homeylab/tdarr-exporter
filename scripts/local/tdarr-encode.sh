@@ -31,6 +31,8 @@ if tdarr-cli library get Encode >/dev/null 2>&1; then
 fi
 rm -rf /media/encode
 mkdir -p /media/encode
+# This script runs as root, but Tdarr runs as abc and has to replace the clip with its result.
+chown abc:abc /media/encode
 cd /media/encode
 ffmpeg -nostdin -v error -y -f lavfi -i "testsrc2=size=320x180:rate=10:duration=$CLIP_SECONDS" \
   -f lavfi -i "sine=duration=$CLIP_SECONDS" -c:v libx264 -c:a aac clip.mp4
