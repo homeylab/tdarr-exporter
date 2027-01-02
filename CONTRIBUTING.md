@@ -151,11 +151,7 @@ runs the [integration tests](#integration-tests), which `task ci` leaves out bec
 they need Docker. Run them yourself if you change what the exporter reads from Tdarr.
 
 CI skips all of these tests when a pull request only changes Markdown files,
-`examples/` or the license. If they ever become required to merge, replace that
-filter with a job that checks the changed files and an `if:` on the test jobs.
-GitHub leaves a required check
-[pending](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/collaborating-on-repositories-with-code-quality-features/troubleshooting-required-status-checks#handling-skipped-but-required-checks)
-when its whole workflow is skipped, but a job skipped by `if:` passes.
+`examples/` or the license.
 
 ## Commit conventions
 
