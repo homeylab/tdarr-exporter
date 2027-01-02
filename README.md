@@ -136,7 +136,7 @@ If scrapes are slow or time out, on any version:
 
 If scrapes are still too slow on Tdarr before `3.05.00`, upgrade Tdarr if you can. Otherwise, set `library_stats_cache_seconds`, for example to `300`, to reuse library stats for that long:
 - This also reduces load on Tdarr, but the first scrape, and one each time the cache expires, still take the full time.
-- Library metrics can be as old as the setting, and counters jump when they refresh, so use `rate()` windows well above it.
+- Library metrics can be as old as the setting.
 - Leave it off (the default) on `3.05.00` or later, where it only makes the metrics older.
 
 ## Dashboard
