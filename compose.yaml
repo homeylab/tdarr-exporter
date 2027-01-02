@@ -13,7 +13,8 @@ services:
       seededApiKey: tapi_local_dev_only
       seededAdminPassword: local-dev-only # user name: admin
     ports:
-      - "127.0.0.1:8265:8265"
+      # Not 8265 on your computer: a Tdarr you already run there would use that port
+      - "127.0.0.1:18265:8265"
 
 networks:
   default:

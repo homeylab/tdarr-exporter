@@ -31,6 +31,8 @@ if tdarr-cli library get Encode >/dev/null 2>&1; then
 fi
 rm -rf /media/encode
 mkdir -p /media/encode
+# This script runs as root, but Tdarr runs as abc and has to replace the clip with its result.
+chown abc:abc /media/encode
 cd /media/encode
 ffmpeg -nostdin -v error -y -f lavfi -i "testsrc2=size=320x180:rate=10:duration=$CLIP_SECONDS" \
   -f lavfi -i "sine=duration=$CLIP_SECONDS" -c:v libx264 -c:a aac clip.mp4
@@ -54,7 +56,7 @@ tries=0
 until tdarr-cli worker list 2>/dev/null | grep -q '"_id"'; do
   tries=$((tries + 1))
   if [ "$tries" -ge 60 ]; then
-    echo "ERROR: the encode didn't start within 30 seconds. Look at http://localhost:8265" >&2
+    echo "ERROR: the encode didn't start within 30 seconds. Look at http://localhost:18265" >&2
     exit 1
   fi
   sleep 0.5

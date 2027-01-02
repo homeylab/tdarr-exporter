@@ -8,6 +8,11 @@ on:
       - reopened
       - synchronize
 
+# Cancel the older run when a new commit is pushed, so its Tdarr download isn't wasted
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -16,6 +21,35 @@ jobs:
       uses: actions/checkout@v7
     - name: Go Tests
       uses: ./.github/actions/tests
+  # Scrapes a real Tdarr, the version in compose.yaml
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+    - name: Checkout
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+    - name: Set up Go
+      uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
+      with:
+        go-version-file: 'go.mod'
+    # Keep the version the same as in .github/actions/tests
+    - name: Install task
+      uses: jdx/mise-action@186c1e6956aee58542de6e7351b962c1cfdb5f59 # v5.9.0
+      with:
+        version: v2026.12.21
+        install_args: task
+        cache: false
+    - name: Run integration tests
+      # Shorter than the job's limit: reaching that one cancels the job and skips the next step
+      timeout-minutes: 10
+      run: task test:integration
+    - name: Show Tdarr's logs
+      if: failure()
+      run: docker compose logs
   ## Build and test code to ensure it will work in a container
   ## Would be nice to do this on every PR, but it takes too long and uses too many resources
   # build_test:

@@ -111,7 +111,7 @@ tasks:
       - golangci-lint run
 
   test:
-    desc: Run all tests
+    desc: Run all tests, except the integration tests
     cmds:
       - go test ./... -count=1
 
@@ -141,6 +141,19 @@ tasks:
     desc: Run collector package tests with verbose output
     cmds:
       - go test ./internal/collector/... -v -count=1
+
+  test:integration:
+    desc: Test against the local Tdarr, including a 30-second encode (starts it if needed, and leaves it running)
+    cmds:
+      - task: dev:up
+      # Compile before the encode starts, so a slow computer can't miss the running worker
+      - go test ./internal/collector/ -run '^$'
+      - task: dev:encode
+        vars:
+          SECONDS: '30'
+      # Set in the command, not under env:, because a value from the shell would win there and could
+      # point the tests at another Tdarr. The key is the throwaway one in compose.yaml.
+      - TEST_TDARR_URL=http://127.0.0.1:18265 TEST_TDARR_API_KEY=tapi_local_dev_only go test ./internal/collector/ -count=1
 
   docker:build:local:
     desc: Build image for local platform only (linux/amd64 or linux/arm64) without pushing
