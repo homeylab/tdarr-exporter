@@ -17,7 +17,8 @@ depends on.
   - [golangci-lint](https://golangci-lint.run/docs/welcome/install/local/) is
     used by `task lint` and `task ci`.
   - [air](https://github.com/air-verse/air) is used by `task dev`.
-- **Docker** — only for the image tasks.
+- **Docker** with [Compose](https://docs.docker.com/compose/install/) — only for
+  the local Tdarr and the image tasks.
 
 The easiest way to get the tools is
 [mise](https://mise.jdx.dev/getting-started.html), which installs the pinned
@@ -45,13 +46,45 @@ files. Renovate does the same for new releases.
 ## Local development
 
 The exporter polls a Tdarr instance's HTTP API on each `/metrics` scrape, so
-running it locally needs a reachable Tdarr URL.
+running it locally needs a Tdarr. [`compose.yaml`](compose.yaml) has a throwaway
+one.
 
-1. Copy `.env.example` to `.env` and set at least `TDARR_URL` to your instance.
-   Git and Docker builds ignore `.env`.
-2. `task dev` — live-reload loop (via `air`), loading env from `.env`.
-3. `task curl` — hit the local `/metrics` endpoint (port 9090) to see the
+1. Copy `.env.example` to `.env`. It already points at the local Tdarr. If you
+   have a `.env`, keep it and change `TDARR_URL` and `TDARR_API_KEY` to the values
+   in the example. Git and Docker builds ignore `.env`.
+2. `task dev:up` — start the local Tdarr with three small sample files, and wait
+   until it is ready. The first run downloads about 1 GB. The files stay queued,
+   so the numbers don't change.
+3. `task dev` — live-reload loop (via `air`), loading env from `.env`.
+4. `task curl` — hit the local `/metrics` endpoint (port 9090) to see the
    exported series.
+5. `task dev:down` — remove the local Tdarr and its data.
+
+To see a running worker, keep `task dev` running and use `task dev:encode`. It
+encodes a clip for about two minutes, or for as long as you set, such as
+`task dev:encode SECONDS=30`. When it finishes, the overall totals update first,
+and `tdarr_library_*` can take
+[about another minute](docs/metrics-internals.md#library-stats-can-lag-the-global-totals).
+
+The Tdarr web UI is at <http://localhost:8265>. Log in as `admin` with the
+password in `compose.yaml`. Only your computer can reach it, and port 8265 has to
+be free. All worktrees share this one Tdarr, so `task dev:down` removes it for all
+of them, and so can `task dev:up` from a branch with another Tdarr version.
+
+To use your own Tdarr instead, set `TDARR_URL` in `.env`, and `TDARR_API_KEY` if
+it has authentication turned on. `task dev:up`, `dev:encode` and `dev:down` never
+touch it.
+
+To test the Docker image, run `task dev:docker`. It uses `.env`, except that the
+local Tdarr needs another URL, because `localhost` inside a container is not your
+computer:
+
+```bash
+task dev:docker TDARR_URL=http://tdarr:8265
+```
+
+If `.env` holds your own Tdarr's key, put `TDARR_API_KEY=tapi_local_dev_only` in
+front of that command.
 
 Tests and lint need neither a `.env` nor a Tdarr instance.
 

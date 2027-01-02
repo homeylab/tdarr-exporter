@@ -19,6 +19,9 @@ vars:
   # / ${TEST_IMAGE_TAG:-test}; dotenv only reaches cmds, not var-level sh.
   PORT: '9090'
   CONTAINER: tdarr-exporter-smoke
+  # Name the project and file: COMPOSE_PROJECT_NAME or COMPOSE_FILE in the shell or .env could
+  # otherwise point these commands at another stack
+  COMPOSE: docker compose -p tdarr-exporter-dev -f compose.yaml
 
   # Git info for build args
   VERSION:
@@ -51,12 +54,35 @@ tasks:
     cmds:
       - air
 
+  dev:up:
+    desc: Start a throwaway local Tdarr with a small sample library, and wait until it is ready
+    cmds:
+      - '{{.COMPOSE}} up -d --wait'
+      - '{{.COMPOSE}} exec -T tdarr sh -s < scripts/local/tdarr-seed.sh'
+
+  dev:encode:
+    desc: Encode a test clip in the local Tdarr, to see a running worker (SECONDS=120)
+    vars:
+      SECONDS: '{{.SECONDS | default "120"}}'
+    cmds:
+      - '{{.COMPOSE}} exec -T -e CLIP_SECONDS={{shellQuote .SECONDS}} tdarr sh -s < scripts/local/tdarr-encode.sh'
+
+  dev:down:
+    desc: Remove the local Tdarr and its data
+    cmds:
+      - '{{.COMPOSE}} down --volumes --remove-orphans'
+
   dev:docker:
-    desc: Build local image and run it in the foreground; Ctrl-C stops and removes the container
+    desc: Build local image and run it in the foreground (TDARR_URL=http://tdarr:8265 for the local Tdarr)
     deps:
       - task: docker:build:local
+    vars:
+      # Join the local Tdarr's network if it is running: inside a container, localhost is not your computer
+      NETWORK:
+        sh: docker network inspect tdarr-exporter-dev >/dev/null 2>&1 && echo tdarr-exporter-dev || echo bridge
     cmds:
-      - docker run -it -p {{.PORT}}:{{.PORT}} --rm --name {{.CONTAINER}}  -e TDARR_URL={{.TDARR_URL}} ${TEST_IMAGE_NAME:-tdarr-exporter}:${TEST_IMAGE_TAG:-test}
+      # TDARR_API_KEY is passed by name only, so it isn't printed. Ctrl-C stops and removes the container
+      - docker run -it -p {{.PORT}}:{{.PORT}} --rm --name {{.CONTAINER}} --network {{.NETWORK}} -e TDARR_URL={{shellQuote (.TDARR_URL | default "")}} -e TDARR_API_KEY ${TEST_IMAGE_NAME:-tdarr-exporter}:${TEST_IMAGE_TAG:-test}
 
   curl:
     desc: Curl /metrics endpoint on localhost:{{.PORT}}

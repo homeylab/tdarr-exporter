@@ -1,0 +1,21 @@
+# A throwaway Tdarr for local development. See CONTRIBUTING.md.
+# Use `task dev:up` and `task dev:down`, which also add and remove the sample library.
+name: tdarr-exporter-dev
+
+services:
+  tdarr:
+    # Docker Hub, not ghcr.io: Renovate waits for a release's age, and ghcr.io gives no release dates.
+    image: haveagitgat/tdarr:3.14.00
+    environment:
+      internalNode: "true"
+      nodeName: local
+      # Not secrets: they only protect this local container. The key is also in .env.example.
+      seededApiKey: tapi_local_dev_only
+      seededAdminPassword: local-dev-only # user name: admin
+    ports:
+      - "127.0.0.1:8265:8265"
+
+networks:
+  default:
+    # Fixed, so `task dev:docker` can join it
+    name: tdarr-exporter-dev
