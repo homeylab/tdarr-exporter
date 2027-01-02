@@ -9,9 +9,10 @@ Tasks are in `Taskfile.yml` ([go-task](https://taskfile.dev)); run `task --list`
 - **Full check:** `task ci` runs the same checks as CI (`go fmt`, `go mod tidy`, `golangci-lint`, tests with `-race`). Run it before pushing.
 - **Tools:** `mise.toml` pins `task`, `air` and the `golangci-lint` that CI also uses. Setup is in `CONTRIBUTING.md`.
 - **Single test:** `go test ./internal/collector/ -run TestName -count=1 -v`
-- **Live run:** `task dev`, then `task curl` to read the local `/metrics` on port 9090. It needs `TDARR_URL` in `.env`.
+- **Live run:** `task dev`, then `task curl` to read the local `/metrics` on port 9090. It reads the Tdarr set in `.env`.
+- **Local Tdarr:** `task dev:up` starts a throwaway one with sample files, `task dev:encode` gives it a running worker, and `task dev:down` removes it. Needs Docker. All worktrees share it, so check that nobody else is using it before `dev:down`.
 
-In a git worktree, run `task worktree:setup` to copy `.env` from the main checkout. If there is none to copy, skip live runs and say so. Never print the values in `.env`.
+In a git worktree, run `task worktree:setup` to copy `.env` from the main checkout. That one may point at the user's own Tdarr. If there is none to copy, or you need the local Tdarr, copy `.env.example` instead. Never print the values in `.env`.
 
 ## Metrics
 

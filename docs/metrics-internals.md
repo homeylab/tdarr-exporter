@@ -202,6 +202,13 @@ unverifiable; the HELP text hedges with "aggregated across scanned media", and
 the units are grounded in the ffprobe field names rather than a documented Tdarr
 contract.
 
+These metrics can all be 0. In our tests, free Tdarr 2.77.01 and 3.14.00 returned
+no `streamStats` field (checked 2027-01-01). We think it needs Tdarr Pro, but
+haven't confirmed it: Tdarr's developer
+[says](https://github.com/HaveAGitGat/Tdarr/issues/1306#issuecomment-3980980429)
+the data from its `get-streams` endpoint is a Pro feature, and the exporter reads
+similar data from a different endpoint.
+
 ## Status normalization & unknown statuses
 
 Tdarr returns transcode/health-check statuses as free-form strings (e.g.

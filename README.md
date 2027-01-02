@@ -156,20 +156,23 @@ Dashboard example is also provided in the `examples/dashboard.json` file in case
 - [go-task](https://taskfile.dev) — replaces Makefile as the local task runner
 - [air](https://github.com/air-verse/air) — live-reload for local dev (used by `task dev`)
 - [golangci-lint](https://golangci-lint.run) — used by `task lint` and `task ci`
-- Docker — only for the image tasks
+- Docker with Compose — only for the local Tdarr and the image tasks
 
 [mise](https://mise.jdx.dev) can install these tools, except Go and Docker, in the versions this repo pins. It is optional. See [CONTRIBUTING.md](CONTRIBUTING.md#prerequisites) for setup.
 
 ### Local Config
 
-Copy `.env.example` to `.env` (gitignored) and set any env vars needed for local runs, e.g.: `TDARR_URL=http://tdarr.local:8265`
+Copy `.env.example` to `.env` (gitignored). It points at the throwaway Tdarr that `task dev:up` starts. To use your own instead, set `TDARR_URL`, and `TDARR_API_KEY` if it has authentication turned on. See [CONTRIBUTING.md](CONTRIBUTING.md#local-development).
 
 ### Common Tasks
 
 | Task | Description |
 | ---- | ----------- |
+| `task dev:up` / `task dev:down` | Start or remove a throwaway local Tdarr with sample files |
 | `task dev` | Live-reload dev loop (requires `.env` with `TDARR_URL`) |
-| `task dev:docker` | Build local image image and run for live testing |
+| `task dev:encode` | Encode a test clip in the local Tdarr, to see a running worker |
+| `task dev:docker` | Build local image and run it with the Tdarr in `.env` |
+| `task dev:docker:local` | Build local image and run it with the local Tdarr |
 | `task test` | Run all tests |
 | `task ci` | Run fmt, mod-tidy check, lint, and race+coverage tests (CI aggregate) |
 
