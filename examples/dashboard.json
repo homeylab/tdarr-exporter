@@ -3285,18 +3285,6 @@
               {
                 "matcher": {
                   "id": "byName",
-                  "options": "worker_connected"
-                },
-                "properties": [
-                  {
-                    "id": "custom.hidden",
-                    "value": true
-                  }
-                ]
-              },
-              {
-                "matcher": {
-                  "id": "byName",
                   "options": "tdarr_instance"
                 },
                 "properties": [
@@ -3458,7 +3446,7 @@
                 "uid": "${datasource}"
               },
               "editorMode": "code",
-              "expr": "sum by (worker_id) (tdarr_node_worker_job_start_timestamp_seconds{tdarr_instance=~\"$tdarr_instance\", node_name=~\"$node_name\"} and on (worker_id) tdarr_node_worker_info{tdarr_instance=~\"$tdarr_instance\", node_name=~\"$node_name\", flow_worker=\"true\"})",
+              "expr": "sum by (worker_id) (tdarr_node_worker_job_start_timestamp_seconds{tdarr_instance=~\"$tdarr_instance\", node_name=~\"$node_name\"} and on (worker_id) tdarr_node_worker_info{tdarr_instance=~\"$tdarr_instance\", node_name=~\"$node_name\", flow_worker=\"true\"}) * 1000",
               "format": "table",
               "instant": true,
               "legendFormat": "",
@@ -3470,7 +3458,7 @@
                 "uid": "${DS_PROMETHEUS}"
               },
               "editorMode": "code",
-              "expr": "sum by (worker_id) (tdarr_node_worker_status_timestamp_seconds{tdarr_instance=~\"$tdarr_instance\", node_name=~\"$node_name\"} and on (worker_id) tdarr_node_worker_info{tdarr_instance=~\"$tdarr_instance\", node_name=~\"$node_name\", flow_worker=\"true\"})",
+              "expr": "sum by (worker_id) (tdarr_node_worker_status_timestamp_seconds{tdarr_instance=~\"$tdarr_instance\", node_name=~\"$node_name\"} and on (worker_id) tdarr_node_worker_info{tdarr_instance=~\"$tdarr_instance\", node_name=~\"$node_name\", flow_worker=\"true\"}) * 1000",
               "format": "table",
               "instant": true,
               "legendFormat": "",
@@ -3506,7 +3494,7 @@
                 "uid": "${DS_PROMETHEUS}"
               },
               "editorMode": "code",
-              "expr": "sum by (worker_id) (tdarr_node_worker_step_start_timestamp_seconds{tdarr_instance=~\"$tdarr_instance\", node_name=~\"$node_name\"} and on (worker_id) tdarr_node_worker_info{tdarr_instance=~\"$tdarr_instance\", node_name=~\"$node_name\", flow_worker=\"true\"})",
+              "expr": "sum by (worker_id) (tdarr_node_worker_step_start_timestamp_seconds{tdarr_instance=~\"$tdarr_instance\", node_name=~\"$node_name\"} and on (worker_id) tdarr_node_worker_info{tdarr_instance=~\"$tdarr_instance\", node_name=~\"$node_name\", flow_worker=\"true\"}) * 1000",
               "format": "table",
               "instant": true,
               "legendFormat": "",
@@ -3533,7 +3521,6 @@
                     "compute_type",
                     "worker_status",
                     "worker_file",
-                    "worker_connected",
                     "flow_worker",
                     "Value #B",
                     "Value #C",
@@ -3567,7 +3554,6 @@
                   "compute_type": 15,
                   "flow_worker": 17,
                   "node_name": 0,
-                  "worker_connected": 19,
                   "worker_file": 10,
                   "worker_id": 1,
                   "worker_status": 6,
@@ -3800,18 +3786,6 @@
               {
                 "matcher": {
                   "id": "byName",
-                  "options": "worker_connected"
-                },
-                "properties": [
-                  {
-                    "id": "custom.hidden",
-                    "value": true
-                  }
-                ]
-              },
-              {
-                "matcher": {
-                  "id": "byName",
                   "options": "tdarr_instance"
                 },
                 "properties": [
@@ -3961,7 +3935,7 @@
                 "uid": "${DS_PROMETHEUS}"
               },
               "editorMode": "code",
-              "expr": "sum by (worker_id) (tdarr_node_worker_job_start_timestamp_seconds{tdarr_instance=~\"$tdarr_instance\", node_name=~\"$node_name\"} and on (worker_id) tdarr_node_worker_info{tdarr_instance=~\"$tdarr_instance\", node_name=~\"$node_name\", flow_worker=\"false\", worker_type=\"healthcheck\"})",
+              "expr": "sum by (worker_id) (tdarr_node_worker_job_start_timestamp_seconds{tdarr_instance=~\"$tdarr_instance\", node_name=~\"$node_name\"} and on (worker_id) tdarr_node_worker_info{tdarr_instance=~\"$tdarr_instance\", node_name=~\"$node_name\", flow_worker=\"false\", worker_type=\"healthcheck\"}) * 1000",
               "format": "table",
               "instant": true,
               "legendFormat": "",
@@ -3973,7 +3947,7 @@
                 "uid": "${datasource}"
               },
               "editorMode": "code",
-              "expr": "sum by (worker_id) (tdarr_node_worker_status_timestamp_seconds{tdarr_instance=~\"$tdarr_instance\", node_name=~\"$node_name\"} and on (worker_id) tdarr_node_worker_info{tdarr_instance=~\"$tdarr_instance\", node_name=~\"$node_name\", flow_worker=\"false\", worker_type=\"healthcheck\"})",
+              "expr": "sum by (worker_id) (tdarr_node_worker_status_timestamp_seconds{tdarr_instance=~\"$tdarr_instance\", node_name=~\"$node_name\"} and on (worker_id) tdarr_node_worker_info{tdarr_instance=~\"$tdarr_instance\", node_name=~\"$node_name\", flow_worker=\"false\", worker_type=\"healthcheck\"}) * 1000",
               "format": "table",
               "instant": true,
               "legendFormat": "",
@@ -4030,7 +4004,6 @@
                     "Value #H",
                     "worker_type",
                     "compute_type",
-                    "worker_connected",
                     "Value #L"
                   ]
                 }
@@ -4050,7 +4023,6 @@
                   "Value #L": 13,
                   "compute_type": 12,
                   "node_name": 0,
-                  "worker_connected": 14,
                   "worker_file": 7,
                   "worker_id": 1,
                   "worker_status": 6,
@@ -4282,18 +4254,6 @@
               {
                 "matcher": {
                   "id": "byName",
-                  "options": "worker_connected"
-                },
-                "properties": [
-                  {
-                    "id": "custom.hidden",
-                    "value": true
-                  }
-                ]
-              },
-              {
-                "matcher": {
-                  "id": "byName",
                   "options": "tdarr_instance"
                 },
                 "properties": [
@@ -4455,7 +4415,7 @@
                 "uid": "${datasource}"
               },
               "editorMode": "code",
-              "expr": "sum by (worker_id) (tdarr_node_worker_job_start_timestamp_seconds{tdarr_instance=~\"$tdarr_instance\", node_name=~\"$node_name\"} and on (worker_id) tdarr_node_worker_info{tdarr_instance=~\"$tdarr_instance\", node_name=~\"$node_name\", flow_worker=\"false\", worker_type=\"transcode\"})",
+              "expr": "sum by (worker_id) (tdarr_node_worker_job_start_timestamp_seconds{tdarr_instance=~\"$tdarr_instance\", node_name=~\"$node_name\"} and on (worker_id) tdarr_node_worker_info{tdarr_instance=~\"$tdarr_instance\", node_name=~\"$node_name\", flow_worker=\"false\", worker_type=\"transcode\"}) * 1000",
               "format": "table",
               "instant": true,
               "legendFormat": "",
@@ -4467,7 +4427,7 @@
                 "uid": "${DS_PROMETHEUS}"
               },
               "editorMode": "code",
-              "expr": "sum by (worker_id) (tdarr_node_worker_status_timestamp_seconds{tdarr_instance=~\"$tdarr_instance\", node_name=~\"$node_name\"} and on (worker_id) tdarr_node_worker_info{tdarr_instance=~\"$tdarr_instance\", node_name=~\"$node_name\", flow_worker=\"false\", worker_type=\"transcode\"})",
+              "expr": "sum by (worker_id) (tdarr_node_worker_status_timestamp_seconds{tdarr_instance=~\"$tdarr_instance\", node_name=~\"$node_name\"} and on (worker_id) tdarr_node_worker_info{tdarr_instance=~\"$tdarr_instance\", node_name=~\"$node_name\", flow_worker=\"false\", worker_type=\"transcode\"}) * 1000",
               "format": "table",
               "instant": true,
               "legendFormat": "",
@@ -4515,7 +4475,7 @@
                 "uid": "${DS_PROMETHEUS}"
               },
               "editorMode": "code",
-              "expr": "sum by (worker_id) (tdarr_node_worker_step_start_timestamp_seconds{tdarr_instance=~\"$tdarr_instance\", node_name=~\"$node_name\"} and on (worker_id) tdarr_node_worker_info{tdarr_instance=~\"$tdarr_instance\", node_name=~\"$node_name\", flow_worker=\"false\", worker_type=\"transcode\"})",
+              "expr": "sum by (worker_id) (tdarr_node_worker_step_start_timestamp_seconds{tdarr_instance=~\"$tdarr_instance\", node_name=~\"$node_name\"} and on (worker_id) tdarr_node_worker_info{tdarr_instance=~\"$tdarr_instance\", node_name=~\"$node_name\", flow_worker=\"false\", worker_type=\"transcode\"}) * 1000",
               "format": "table",
               "instant": true,
               "legendFormat": "",
@@ -4544,7 +4504,6 @@
                     "worker_file",
                     "worker_plugin_id",
                     "worker_plugin_position",
-                    "worker_connected",
                     "flow_worker",
                     "Value #B",
                     "Value #C",
@@ -4578,7 +4537,6 @@
                   "compute_type": 17,
                   "flow_worker": 18,
                   "node_name": 0,
-                  "worker_connected": 20,
                   "worker_file": 12,
                   "worker_id": 1,
                   "worker_plugin_id": 7,

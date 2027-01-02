@@ -209,6 +209,23 @@ haven't confirmed it: Tdarr's developer
 the data from its `get-streams` endpoint is a Pro feature, and the exporter reads
 similar data from a different endpoint.
 
+`tdarr_avg_num_streams` is 0 for the same reason. Free Tdarr 2.23.01 was the last version to send
+its field, `avgNumberOfStreamsInVideo`, along with `streamStats`. Both are missing from free 2.24.01
+and later (checked 2027-01-01).
+
+## Worker timestamps arrive in milliseconds
+
+Tdarr sends a worker's `job.start`, `startTime` and `statusTs` as Unix timestamps in
+milliseconds. We checked 12 free versions from 2.17.01 to 3.14.00 (on 2027-01-01). The
+exporter divides them by 1,000, because Prometheus
+[recommends seconds](https://prometheus.io/docs/practices/naming/#base-units). Exporters before
+v4.0.0 passed the milliseconds through
+([#150](https://github.com/homeylab/tdarr-exporter/issues/150)).
+
+- Grafana's date units expect milliseconds, so the dashboard queries multiply by 1,000.
+- A worker between jobs has no job or step start time, so those metrics are 0. Filter that
+  out when you calculate an age, such as `time() - (metric > 0)`.
+
 ## Status normalization & unknown statuses
 
 Tdarr returns transcode/health-check statuses as free-form strings (e.g.
@@ -291,6 +308,13 @@ stores every sample as float64 anyway.
 
 Regression coverage: `TestCollect_Golden_FloatEncodedIntegers` serves every
 golden fixture with all integers float-encoded and requires identical output.
+
+## Removed: `worker_connected` label
+
+The `worker_connected` label was removed from `tdarr_node_worker_info` in v4.0.0, because Tdarr
+2.72.01 and later no longer send the worker's `process` object that it came from (checked on free
+versions, 2027-01-01). There is no replacement. Each worker that Tdarr reports already has its own
+`tdarr_node_worker_info` series.
 
 ## Removed: worker process id
 

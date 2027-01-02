@@ -24,6 +24,7 @@ const (
 	bytesPerMB     = 1024 * 1024
 	bytesPerGB     = 1024 * 1024 * 1024
 	percentToRatio = 0.01
+	msPerSecond    = 1000
 )
 
 // libStatsCacheHelp is appended to the HELP text of metrics that can come from libStatsCache.
@@ -765,7 +766,7 @@ func (c *TdarrCollector) emitNodeMetrics(ch chan<- prometheus.Metric, nodeData m
 			ch <- m.nodeWorkerInfo.mustNewConstMetric(1,
 				node.Id, node.Name, worker.Id, wType, cType,
 				strconv.FormatBool(worker.FlowWorker),
-				worker.File, strconv.FormatBool(worker.Process.Connected),
+				worker.File,
 			)
 
 			// worker status — free-form string, emitted for every worker (incl. "Scanning")
@@ -799,11 +800,11 @@ func (c *TdarrCollector) emitNodeMetrics(ch chan<- prometheus.Metric, nodeData m
 			ch <- m.nodeWorkerEstFileSizeBytes.mustNewConstMetric(
 				worker.EstSizeGb*bytesPerGB, node.Id, node.Name, worker.Id)
 			ch <- m.nodeWorkerJobStartTimestamp.mustNewConstMetric(
-				float64(worker.Job.StartTime), node.Id, node.Name, worker.Id)
+				worker.Job.StartTime/msPerSecond, node.Id, node.Name, worker.Id)
 			ch <- m.nodeWorkerStepStartTimestamp.mustNewConstMetric(
-				float64(worker.StartTime), node.Id, node.Name, worker.Id)
+				worker.StartTime/msPerSecond, node.Id, node.Name, worker.Id)
 			ch <- m.nodeWorkerStatusTimestamp.mustNewConstMetric(
-				float64(worker.StatusTs), node.Id, node.Name, worker.Id)
+				worker.StatusTs/msPerSecond, node.Id, node.Name, worker.Id)
 			// ETA: parse "H:MM:SS" string into seconds; skip on parse failure
 			if etaSecs, ok := parseEtaSeconds(worker.Eta); ok {
 				ch <- m.nodeWorkerEtaSeconds.mustNewConstMetric(
