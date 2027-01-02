@@ -130,7 +130,7 @@ Each scrape asks Tdarr for every library's stats, one API call per library.
 - **Tdarr `2.24.01` to `3.04.00`:** Tdarr recalculates the stats on every call, which takes longer the more files a library has. In our tests, a library of 12,000 files took about 2 seconds.
 
 If scrapes are slow or time out, on any version:
-- Raise `scrape_timeout` in Prometheus (default 10 seconds), and `scrape_interval` if needed, since the timeout can't be longer.
+- Raise `scrape_timeout` in Prometheus (default 10 seconds). It can't be longer than `scrape_interval`, so you may need to raise that too.
 - Raise `http_timeout_seconds` if single requests to Tdarr time out.
 - Raise `http_max_concurrency` gradually, up to your number of libraries.
 
