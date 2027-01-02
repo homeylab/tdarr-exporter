@@ -209,6 +209,19 @@ haven't confirmed it: Tdarr's developer
 the data from its `get-streams` endpoint is a Pro feature, and the exporter reads
 similar data from a different endpoint.
 
+## Worker timestamps arrive in milliseconds
+
+Tdarr sends a worker's `job.start`, `startTime` and `statusTs` as Unix timestamps in
+milliseconds. We checked 12 free versions from 2.17.01 to 3.14.00 (on 2027-01-01). The
+exporter divides them by 1,000, because Prometheus
+[recommends seconds](https://prometheus.io/docs/practices/naming/#base-units). Exporters before
+v4.0.0 passed the milliseconds through
+([#150](https://github.com/homeylab/tdarr-exporter/issues/150)).
+
+- Grafana's date units expect milliseconds, so the dashboard queries multiply by 1,000.
+- A worker between jobs has no job or step start time, so those metrics are 0. Filter that
+  out when you calculate an age, such as `time() - (metric > 0)`.
+
 ## Status normalization & unknown statuses
 
 Tdarr returns transcode/health-check statuses as free-form strings (e.g.

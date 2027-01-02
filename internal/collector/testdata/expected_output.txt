@@ -191,10 +191,10 @@ tdarr_node_worker_plugin{node_id="node-busy-1",node_name="BusyNode",tdarr_instan
 tdarr_node_worker_status{node_id="node-busy-1",node_name="BusyNode",tdarr_instance="tdarr.localdomain",worker_id="worker-tc-01",worker_status="Transcoding"} 1
 # HELP tdarr_node_worker_status_timestamp_seconds Tdarr node worker last status update time as Unix timestamp in seconds
 # TYPE tdarr_node_worker_status_timestamp_seconds gauge
-tdarr_node_worker_status_timestamp_seconds{node_id="node-busy-1",node_name="BusyNode",tdarr_instance="tdarr.localdomain",worker_id="worker-tc-01"} 1.7000001e+09
+tdarr_node_worker_status_timestamp_seconds{node_id="node-busy-1",node_name="BusyNode",tdarr_instance="tdarr.localdomain",worker_id="worker-tc-01"} 1.70000010025e+09
 # HELP tdarr_node_worker_step_start_timestamp_seconds Tdarr node worker current processing step (plugin or flow) start time as Unix timestamp in seconds
 # TYPE tdarr_node_worker_step_start_timestamp_seconds gauge
-tdarr_node_worker_step_start_timestamp_seconds{node_id="node-busy-1",node_name="BusyNode",tdarr_instance="tdarr.localdomain",worker_id="worker-tc-01"} 1.70000005e+09
+tdarr_node_worker_step_start_timestamp_seconds{node_id="node-busy-1",node_name="BusyNode",tdarr_instance="tdarr.localdomain",worker_id="worker-tc-01"} 1.7000000505e+09
 # HELP tdarr_score_ratio Tdarr score as a ratio 0-1 - fraction of your libraries handled by tdarr
 # TYPE tdarr_score_ratio gauge
 tdarr_score_ratio{tdarr_instance="tdarr.localdomain"} 0.785

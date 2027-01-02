@@ -159,10 +159,11 @@ If scrapes are still too slow on Tdarr before `3.05.00`, upgrade Tdarr if you ca
 ## Dashboard
 Dashboard example can be found on Grafana's portal [here](https://grafana.com/grafana/dashboards/20388).
 - Copy the ID `20388` and then import it in Grafana.
-- Note: the latest published revision tracks the newest release. For earlier majors, import the archived dashboards from this repo: `archive/dashboard.v2.json` (`v2.X.X`), `archive/dashboard.v1.json` (`v1.X.X`).
+- Note: the latest published revision tracks the newest release. For earlier majors, import the archived dashboards from this repo: `archive/dashboard.v3.json` (`v3.X.X`), `archive/dashboard.v2.json` (`v2.X.X`), `archive/dashboard.v1.json` (`v1.X.X`).
 
 Dashboard example is also provided in the `examples/dashboard.json` file in case the dashboard from [Grafana](https://grafana.com/grafana/dashboards/20388) is not available.
 - In Grafana, add a new dashboard and then copy and paste the `dashboard.json` file contents.
+- Use `archive/dashboard.v3.json` for a `v3.X.X` compatible dashboard
 - Use `archive/dashboard.v2.json` for a `v2.X.X` compatible dashboard
 - Use `archive/dashboard.v1.json` for a `v1.X.X` compatible dashboard
 
@@ -202,7 +203,7 @@ This project is developed with help from AI coding tools. Human input and review
 ## Breaking Updates
 | Version | Target Version | Description |
 | ------- | -------------- | ----------- |
-| `v3.X.X` | `v4.0.0` | Library stats are fetched on every scrape by default instead of being cached. Metrics and existing settings stay the same, but with Tdarr before `3.05.00`, scrapes can be slower and may time out on large setups. See [Library Stats and Concurrency](#library-stats-and-concurrency). |
+| `v3.X.X` | `v4.0.0` | Library stats are fetched on every scrape by default instead of being cached. Existing settings stay the same, but with Tdarr before `3.05.00`, scrapes can be slower and may time out on large setups. See [Library Stats and Concurrency](#library-stats-and-concurrency).<br><br>The `tdarr_node_worker_job_start_timestamp_seconds`, `tdarr_node_worker_step_start_timestamp_seconds` and `tdarr_node_worker_status_timestamp_seconds` metrics are now in seconds. Before, they were in milliseconds by mistake. Import the new dashboard, and update your own queries if they expect milliseconds. |
 | `v3.0.X` | `v3.1.0` | Removes the broken `tdarr_scrape_duration_seconds` metric (it reported the *previous* scrape's duration) — use Prometheus's built-in [`scrape_duration_seconds`](https://prometheus.io/docs/concepts/jobs_instances/#automatically-generated-labels-and-time-series). The Grafana dashboard's Scrape Duration panel is updated to use it. |
 | `v2.X.X` | `v3.0.0` | `v3.0.0` aligns all metrics with Prometheus naming/typing best practice. Many metrics are renamed/retyped and the `library_name` label moves to `tdarr_library_info`. See the [`v3.0.0` release notes](https://github.com/homeylab/tdarr-exporter/releases/tag/v3.0.0) for the full migration guide. |
 | `v1.X.X` | `v2.0.0` | `v2.0.0` introduces a considerable refactor of behavior and metrics. See the [`v2.0.0` release notes](https://github.com/homeylab/tdarr-exporter/releases/tag/v2.0.0) for all information. |

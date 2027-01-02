@@ -72,10 +72,10 @@
         "fps": 125,
         "ETA": "0:01:30",
         "status": "Transcoding",
-        "statusTs": 1700000100,
+        "statusTs": 1700000100250,
         "job": {
           "version": "2",
-          "start": 1700000000,
+          "start": 1700000000000,
           "type": "transcode",
           "jobId": "job-abc-123"
         },
@@ -89,7 +89,7 @@
           "id": "Tdarr_Plugin_MC93_Migz1FFMPEG",
           "number": "3"
         },
-        "startTime": 1700000050,
+        "startTime": 1700000050500,
         "outputFileSizeInGbytes": 2.1,
         "estSize": 4.2
       }
