@@ -10,6 +10,7 @@ import (
 
 	"github.com/prometheus/client_golang/prometheus"
 	dto "github.com/prometheus/client_model/go"
+	"github.com/rs/zerolog"
 )
 
 const (
@@ -28,6 +29,11 @@ func TestIntegration(t *testing.T) {
 	if tdarrURL == "" {
 		t.Skipf("set %s to run this test, or use `task test:integration`", envTestTdarrURL)
 	}
+	// The debug logs include every response, which would bury a failure under thousands of lines.
+	level := zerolog.GlobalLevel()
+	zerolog.SetGlobalLevel(zerolog.WarnLevel)
+	t.Cleanup(func() { zerolog.SetGlobalLevel(level) })
+
 	// One collector for the whole test, like a running exporter: library stats have to catch up
 	// without a restart (#143).
 	registry := newIntegrationRegistry(t, tdarrURL, os.Getenv(envTestTdarrAPIKey))
