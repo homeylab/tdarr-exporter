@@ -37,11 +37,11 @@
       "updateNotScheduled": false
     },
     {
-      "description": "Tdarr releases almost weekly, so update the local development one once a month, in its own PR",
+      "description": "Tdarr releases almost weekly, so update the local development one every Monday, in its own PR",
       "matchDepNames": ["haveagitgat/tdarr"],
       "groupName": "tdarr",
       "groupSlug": "tdarr",
-      "schedule": ["* * 1 * *"],
+      "schedule": ["* * * * 1"],
       "updateNotScheduled": false
     },
     {
