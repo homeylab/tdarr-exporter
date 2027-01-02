@@ -134,7 +134,7 @@ If scrapes are slow or time out, on any version:
 - Raise `http_timeout_seconds` if single requests to Tdarr time out.
 - Raise `http_max_concurrency` gradually, up to your number of libraries.
 
-On Tdarr before `3.05.00`, upgrading Tdarr is the best fix. If you can't, set `library_stats_cache_seconds`, for example to `300`, to reuse library stats for that long:
+If scrapes are still too slow on Tdarr before `3.05.00`, upgrade Tdarr if you can. Otherwise, set `library_stats_cache_seconds`, for example to `300`, to reuse library stats for that long:
 - This also reduces load on Tdarr, but the first scrape, and one each time the cache expires, still take the full time.
 - Library metrics can be as old as the setting, and counters jump when they refresh, so use `rate()` windows well above it.
 - Leave it off (the default) on `3.05.00` or later, where it only makes the metrics older.
