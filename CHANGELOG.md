@@ -1,5 +1,20 @@
 # Changelog
 
+## [4.0.0](https://github.com/homeylab/tdarr-exporter/compare/v3.1.1...v4.0.0) (2027-01-02)
+
+
+### ⚠ BREAKING CHANGES
+
+* the worker_connected label is removed from tdarr_node_worker_info. There is no replacement.
+* tdarr_node_worker_job_start_timestamp_seconds, tdarr_node_worker_step_start_timestamp_seconds and tdarr_node_worker_status_timestamp_seconds are now in seconds instead of milliseconds. Import the new dashboard and update queries that expect milliseconds.
+* library stats are no longer reused between scrapes by default. No metric names, types, labels or existing settings change, but with Tdarr before 3.05.00, scrapes can be slower and may time out on large setups. Upgrade Tdarr, set library_stats_cache_seconds, or raise scrape_timeout or http_max_concurrency.
+
+### Bug Fixes
+
+* fetch library stats from Tdarr on every scrape ([#144](https://github.com/homeylab/tdarr-exporter/issues/144)) ([6c95483](https://github.com/homeylab/tdarr-exporter/commit/6c9548369b35d41f16c5830a63a567a2fb2239b0))
+* publish worker timestamps in seconds ([#152](https://github.com/homeylab/tdarr-exporter/issues/152)) ([ddf3cbf](https://github.com/homeylab/tdarr-exporter/commit/ddf3cbf571970f6ce19c6d35c11df405ef9f42de))
+* remove the worker_connected label ([#153](https://github.com/homeylab/tdarr-exporter/issues/153)) ([ac4eb98](https://github.com/homeylab/tdarr-exporter/commit/ac4eb98d2a6787fdc486f84cc79a68435cb0140a))
+
 ## [3.1.1](https://github.com/homeylab/tdarr-exporter/compare/v3.1.0...v3.1.1) (2026-12-28)
 
 
