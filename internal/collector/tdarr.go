@@ -766,7 +766,7 @@ func (c *TdarrCollector) emitNodeMetrics(ch chan<- prometheus.Metric, nodeData m
 			ch <- m.nodeWorkerInfo.mustNewConstMetric(1,
 				node.Id, node.Name, worker.Id, wType, cType,
 				strconv.FormatBool(worker.FlowWorker),
-				worker.File, strconv.FormatBool(worker.Process.Connected),
+				worker.File,
 			)
 
 			// worker status — free-form string, emitted for every worker (incl. "Scanning")

@@ -3285,18 +3285,6 @@
               {
                 "matcher": {
                   "id": "byName",
-                  "options": "worker_connected"
-                },
-                "properties": [
-                  {
-                    "id": "custom.hidden",
-                    "value": true
-                  }
-                ]
-              },
-              {
-                "matcher": {
-                  "id": "byName",
                   "options": "tdarr_instance"
                 },
                 "properties": [
@@ -3533,7 +3521,6 @@
                     "compute_type",
                     "worker_status",
                     "worker_file",
-                    "worker_connected",
                     "flow_worker",
                     "Value #B",
                     "Value #C",
@@ -3567,7 +3554,6 @@
                   "compute_type": 15,
                   "flow_worker": 17,
                   "node_name": 0,
-                  "worker_connected": 19,
                   "worker_file": 10,
                   "worker_id": 1,
                   "worker_status": 6,
@@ -3800,18 +3786,6 @@
               {
                 "matcher": {
                   "id": "byName",
-                  "options": "worker_connected"
-                },
-                "properties": [
-                  {
-                    "id": "custom.hidden",
-                    "value": true
-                  }
-                ]
-              },
-              {
-                "matcher": {
-                  "id": "byName",
                   "options": "tdarr_instance"
                 },
                 "properties": [
@@ -4030,7 +4004,6 @@
                     "Value #H",
                     "worker_type",
                     "compute_type",
-                    "worker_connected",
                     "Value #L"
                   ]
                 }
@@ -4050,7 +4023,6 @@
                   "Value #L": 13,
                   "compute_type": 12,
                   "node_name": 0,
-                  "worker_connected": 14,
                   "worker_file": 7,
                   "worker_id": 1,
                   "worker_status": 6,
@@ -4271,18 +4243,6 @@
                 "matcher": {
                   "id": "byName",
                   "options": "flow_worker"
-                },
-                "properties": [
-                  {
-                    "id": "custom.hidden",
-                    "value": true
-                  }
-                ]
-              },
-              {
-                "matcher": {
-                  "id": "byName",
-                  "options": "worker_connected"
                 },
                 "properties": [
                   {
@@ -4544,7 +4504,6 @@
                     "worker_file",
                     "worker_plugin_id",
                     "worker_plugin_position",
-                    "worker_connected",
                     "flow_worker",
                     "Value #B",
                     "Value #C",
@@ -4578,7 +4537,6 @@
                   "compute_type": 17,
                   "flow_worker": 18,
                   "node_name": 0,
-                  "worker_connected": 20,
                   "worker_file": 12,
                   "worker_id": 1,
                   "worker_plugin_id": 7,
