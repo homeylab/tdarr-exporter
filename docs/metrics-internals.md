@@ -52,7 +52,6 @@ in `internal/collector/tdarr_models.go` and the fixtures under
 | `StatisticsJSONDB.totalFileCount` | `tdarr_files` | global inventory |
 | `StatisticsJSONDB.sizeDiff` (GB) | `tdarr_size_diff_bytes` | ×1024³, signed (GB inferred from observed magnitudes; Tdarr core is closed-source) |
 | `StatisticsJSONDB.healthCheckScore` (string) | `tdarr_health_check_score_ratio` | Tdarr sends the score as a **string**; parsed then ÷100 |
-| `StatisticsJSONDB.table0..6Count` | per-status transcode/health queue/success/failed | Tdarr's UI table buckets; success (`table2`) bundles "not required", failed (`table3`/`table6`) bundles "cancelled" |
 | `StatisticsJSONDB.streamStats.{duration,bit_rate,nb_frames}` | `tdarr_stream_stats_duration_seconds` / `_bit_rate` / `_num_frames` | source keys are ffprobe field names; each split by `stat_type` = average/highest/total; **`bit_rate` stays bits/sec** (see Stream stats note) |
 | `pieStats.totalTranscodeCount` | `tdarr_library_transcodes_completed_total` | per-library, counter (sticky) |
 | `pieStats.totalHealthCheckCount` | `tdarr_library_health_checks_completed_total` | per-library, counter |
@@ -122,71 +121,32 @@ So the per-library sum exceeds the global total by exactly the lifetime events
 of files that have since been deleted: kept by the per-library pies, dropped
 from the global aggregate.
 
-## Stats cache invalidation
+## Library stats can lag the global totals
 
-Per-library pie stats (`tdarr_library_*`) are expensive to collect — one
-`get-pies` call per library, fanned out across `HTTP_MAX_CONCURRENCY` workers —
-so a scrape reuses the previous sweep's results (`TdarrLibStatsCache`) unless an
-invalidation signal says something changed. See `shouldRefetch` in
-`internal/collector/tdarr.go` for the code; this section covers the *why* and
-the trade-offs.
+In our tests, Tdarr 3.05.00 and later refresh `get-pies` results only about once a
+minute, while the global totals update within about a second. After a job finishes,
+`tdarr_library_*` can be up to a minute behind `tdarr_*`, then catches up. Tdarr's API
+docs and release notes don't mention the delay (checked 2027-01-01).
 
-### The two-part signal
+Tdarr 2.77.01 to 3.04.00 showed no such delay, because they recalculate on every call.
+That gets slower with more files and larger file records. Measured on a desktop with
+synthetic 17 KB file records, our estimate of a typical size:
 
-Invalidation compares two things against the cached sweep, on every scrape:
+| Tdarr | Files in the library | `get-pies` call |
+| --- | --: | --: |
+| 2.24.01 | 3,000 | 0.6 s |
+| 3.04.00 | 3,000 | 0.6 s |
+| 3.04.00 | 12,000 | 2.1 s |
+| 3.14.00 | 9,000 | 1 ms |
 
-- **10 numeric totals** from the general-stats document (`StatisticsJSONDB`):
-  the three top-level counts plus the seven `table0Count`–`table6Count` queue
-  buckets. Cheap (~ms), but aggregate-only — it carries no per-library
-  breakdown and cannot see a change that doesn't move any of the ten numbers.
-- **A library-list fingerprint**: a sorted-by-id copy of the library list
-  (`LibrarySettingsJSONDB`, id + name pairs), fetched fresh every scrape and
-  compared with the fingerprint stored alongside the totals at the last cache
-  write. This catches drift the totals miss entirely — a library rename, or a
-  newly added library with zero files (nothing to transcode yet, so none of
-  the ten totals move).
+**Don't use the global totals to decide whether library stats are current.** Exporters
+before v4.0.0 did, and could serve old library values for hours
+([#143](https://github.com/homeylab/tdarr-exporter/issues/143)). The optional
+`library_stats_cache_seconds` expires by time only. It works on any version but mainly helps before
+3.05.00.
 
-Either signal differing triggers a full refetch of every library's pie stats,
-matching the cache's existing all-or-nothing (not per-library) invalidation —
-see the `shouldRefetch` doc comment for why a per-library cache isn't viable
-given the Tdarr API's shape.
-
-### Bandwidth cost
-
-The library-list call is cheap in latency but not in bandwidth: measured live
-against a 7-library Tdarr instance, the response was 104,532 bytes — roughly
-**15 KB per library**. Fetching it every scrape (rather than only on a cache
-miss) adds that payload to every scrape regardless of whether anything
-changed: ~102 KB/scrape for 7 libraries, which is ~590 MB/day at a 15s scrape
-interval. This is a deliberate trade against staleness — see below. The payload
-scales with library count (each library contributes its full settings document),
-not file count, so it stays flat as libraries fill up with media.
-
-### Residual staleness (still self-heals)
-
-The two-part signal closes the rename/new-library gap but is not exhaustive.
-The following changes move no numeric total and leave the library-list
-fingerprint identical (same ids, same names), so they do not trigger a refetch
-on their own:
-
-- **Cross-library file moves that stay in the same status bucket** — e.g.
-  moving a fully-transcoded file from one library's folder to another's. Both
-  libraries' `totalFiles` counts change, but that only reaches the *global*
-  totals (which are also unaffected here, since the file's overall status
-  bucket didn't change), not the fingerprint.
-- **Offsetting add+delete across libraries** — a file added to one library and
-  removed from another in the same window can leave every one of the 10
-  global totals net unchanged.
-- **Same-bucket rescans that shift codec/resolution distributions** — e.g. a
-  library rescan that reclassifies files' detected video codec without
-  changing transcode/health-check status counts moves the per-library pie
-  slices but none of the 10 totals.
-
-All three self-heal on the next scrape where a totals-visible event occurs
-(any transcode, health check, or file add/delete that moves one of the ten
-numbers) — the staleness window is bounded by how long an instance goes
-between such events, not unbounded. This is the same accepted trade-off as
-before the fingerprint was added, just narrowed to fewer cases.
+The library list (`LibrarySettingsJSONDB`, about 15 KB per library) is fetched on every
+scrape even with that setting on, so new, renamed and removed libraries show right away.
 
 ## Counter vs gauge typing
 
@@ -252,6 +212,7 @@ enum (see `internal/collector/tdarr_enums.go`) used as the `status` label.
   response), so each series exists on every scrape.
 - Unknown statuses — ones not in the enum — are still emitted with their real
   value (no data loss), warn-logged, and counted in `tdarr_unknown_status_total`.
+  It goes up each time a library's stats are fetched with that status.
   Alert on that counter to catch Tdarr API drift: a new or renamed status name
   upstream surfaces there before it silently breaks a dashboard.
 

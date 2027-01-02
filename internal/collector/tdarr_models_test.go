@@ -47,7 +47,4 @@ func TestTdarrMetric_DecodesIssue126Payload(t *testing.T) {
 		t.Errorf("totals = (%v, %v, %v), want (2431, 847, 1468)",
 			m.TotalFileCount, m.TotalTranscodeCount, m.TotalHealthCheckCount)
 	}
-	if m.TranscodeQueue != 1570 || m.HealthCheckSuccess != 743 {
-		t.Errorf("table counts = (table1 %v, table5 %v), want (1570, 743)", m.TranscodeQueue, m.HealthCheckSuccess)
-	}
 }

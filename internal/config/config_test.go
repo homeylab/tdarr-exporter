@@ -46,6 +46,9 @@ func TestParseConfigDefaults(t *testing.T) {
 	if cfg.HttpTimeoutSeconds != 15 {
 		t.Errorf("HttpTimeoutSeconds = %d, want 15", cfg.HttpTimeoutSeconds)
 	}
+	if cfg.LibraryStatsCacheSeconds != 0 {
+		t.Errorf("LibraryStatsCacheSeconds = %d, want 0 (off)", cfg.LibraryStatsCacheSeconds)
+	}
 	if cfg.HttpMaxConcurrency != 3 {
 		t.Errorf("HttpMaxConcurrency = %d, want 3", cfg.HttpMaxConcurrency)
 	}
@@ -67,14 +70,15 @@ func TestParseConfigEnvOverrides(t *testing.T) {
 	t.Parallel()
 
 	env := map[string]string{
-		envTdarrUrl:           "https://env.example.com",
-		envTdarrApiKey:        "secret-key",
-		envSslVerify:          "false",
-		envPrometheusPort:     "8080",
-		envPrometheusPath:     "/custom",
-		envLogLevel:           "debug",
-		envHttpMaxConcurrency: "7",
-		envHttpTimeoutSeconds: "42",
+		envTdarrUrl:                 "https://env.example.com",
+		envTdarrApiKey:              "secret-key",
+		envSslVerify:                "false",
+		envPrometheusPort:           "8080",
+		envPrometheusPath:           "/custom",
+		envLogLevel:                 "debug",
+		envHttpMaxConcurrency:       "7",
+		envHttpTimeoutSeconds:       "42",
+		envLibraryStatsCacheSeconds: "300",
 	}
 	cfg, err := parseConfig(newFS(), nil, envFunc(env))
 	if err != nil {
@@ -105,20 +109,24 @@ func TestParseConfigEnvOverrides(t *testing.T) {
 	if cfg.HttpTimeoutSeconds != 42 {
 		t.Errorf("HttpTimeoutSeconds = %d, want 42", cfg.HttpTimeoutSeconds)
 	}
+	if cfg.LibraryStatsCacheSeconds != 300 {
+		t.Errorf("LibraryStatsCacheSeconds = %d, want 300", cfg.LibraryStatsCacheSeconds)
+	}
 }
 
 func TestParseConfigFlagsOverrideEnv(t *testing.T) {
 	t.Parallel()
 
 	env := map[string]string{
-		envTdarrUrl:           "https://env.example.com",
-		envTdarrApiKey:        "env-key",
-		envSslVerify:          "true",
-		envPrometheusPort:     "8080",
-		envPrometheusPath:     "/env",
-		envLogLevel:           "warn",
-		envHttpMaxConcurrency: "2",
-		envHttpTimeoutSeconds: "20",
+		envTdarrUrl:                 "https://env.example.com",
+		envTdarrApiKey:              "env-key",
+		envSslVerify:                "true",
+		envPrometheusPort:           "8080",
+		envPrometheusPath:           "/env",
+		envLogLevel:                 "warn",
+		envHttpMaxConcurrency:       "2",
+		envHttpTimeoutSeconds:       "20",
+		envLibraryStatsCacheSeconds: "300",
 	}
 	args := []string{
 		"-url", "https://flag.example.com",
@@ -129,6 +137,7 @@ func TestParseConfigFlagsOverrideEnv(t *testing.T) {
 		"-log_level", "error",
 		"-http_max_concurrency", "9",
 		"-http_timeout_seconds", "99",
+		"-library_stats_cache_seconds", "0",
 	}
 	cfg, err := parseConfig(newFS(), args, envFunc(env))
 	if err != nil {
@@ -158,6 +167,9 @@ func TestParseConfigFlagsOverrideEnv(t *testing.T) {
 	}
 	if cfg.HttpTimeoutSeconds != 99 {
 		t.Errorf("HttpTimeoutSeconds = %d, want 99", cfg.HttpTimeoutSeconds)
+	}
+	if cfg.LibraryStatsCacheSeconds != 0 {
+		t.Errorf("LibraryStatsCacheSeconds = %d, want 0 (flag turns it off)", cfg.LibraryStatsCacheSeconds)
 	}
 }
 
@@ -192,6 +204,14 @@ func TestParseConfigErrors(t *testing.T) {
 		{
 			name: "http_timeout_seconds <= 0",
 			env:  map[string]string{envTdarrUrl: "https://x.com", envHttpTimeoutSeconds: "0"},
+		},
+		{
+			name: "invalid library_stats_cache_seconds",
+			env:  map[string]string{envTdarrUrl: "https://x.com", envLibraryStatsCacheSeconds: "5m"},
+		},
+		{
+			name: "library_stats_cache_seconds < 0",
+			env:  map[string]string{envTdarrUrl: "https://x.com", envLibraryStatsCacheSeconds: "-1"},
 		},
 		{
 			name: "invalid url",
